@@ -52,8 +52,9 @@ a{color:var(--taxi)}
 .days button[aria-current="true"]{background:var(--ink);color:var(--card)}
 .days button[aria-current="true"] small{color:inherit;opacity:.75}
 
-.scroll{flex:1;overflow-y:auto;padding:0 22px 24px;overscroll-behavior:contain}
-.daytitle{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:0 22px 24px;overscroll-behavior:contain}
+.daytitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:6px 0 2px}
+.daytitle .num{white-space:nowrap}
 .daytitle h2{margin:0;font-size:22px;font-weight:400}
 .daytitle .num{color:var(--muted);font-size:15px}
 .stay{margin:0 0 10px;font-size:14px;color:var(--muted)}
@@ -94,7 +95,10 @@ ol.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
 .leg .alt{display:block;font-size:13px;color:var(--muted)}
 .est{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:0 6px;margin-left:4px}
 
-.more{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+.source{margin:22px 0 0;font-size:12px;color:var(--muted)}
+.source.bad{color:var(--warn)}
+.grab{display:none}
+.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
 .more details{border-bottom:1px solid var(--line)}
 .more summary{cursor:pointer;padding:12px 0;font-size:16px}
 .more table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
@@ -130,15 +134,67 @@ ol.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
 
 /* ---------- responsive ---------- */
 @media (max-width:820px){
-  :root{--panel-w:100%}
-  #map{position:fixed;top:0;left:0;right:0;bottom:auto;height:52vh}
-  .panel{position:relative;top:auto;left:auto;bottom:auto;width:auto;margin:calc(52vh - 22px) 0 0;border-radius:22px 22px 0 0;min-height:48vh;box-shadow:0 -6px 24px rgba(38,49,60,.15)}
-  .scroll{overflow:visible}
+  :root{--panel-w:100%;--sheet-h:52vh}
+  html,body{overflow:hidden;overscroll-behavior:none}
+  #map{inset:0}
+  .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:var(--sheet-h);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(38,49,60,.18);
+    transition:height .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+  .panel.dragging{transition:none}
+  .panel.full{border-radius:0}
+  .grabzone{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .grab{display:block;width:100%;height:26px;border:0;background:none;padding:10px 0 0}
+  .grab span{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+  .grabzone .head{padding-top:2px}
+  .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
   .legend{display:none}
-  .viewbar{top:calc(52vh - 76px);bottom:auto;right:12px}
+  .viewbar{top:auto;bottom:calc(var(--sheet-h) + 12px);right:12px;transition:bottom .28s cubic-bezier(.2,.8,.2,1)}
+  .panel.full~.viewbar,.sheet-full .viewbar{display:none}
+  .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:var(--sheet-h)}
   .modelcard{left:12px;right:auto;top:12px;bottom:auto;max-width:calc(100% - 24px);padding:8px 12px}
-  .head{padding:18px 16px 6px}.days{padding:8px 16px 10px}.scroll{padding:0 16px 32px}
+  .head{padding:2px 16px 4px}.head h1{font-size:22px}.head p{font-size:13px}.days{padding:6px 16px 10px}.scroll{padding:0 16px 32px}
 }
+
+/* ---------- edit mode ---------- */
+.head{position:relative}
+.edbtn{position:absolute;right:18px;top:18px;border:0;border-radius:999px;background:var(--soft);padding:6px 14px;font-size:14px}
+.edbtn[aria-pressed="true"]{background:#E99A00;color:#fff}
+.edbtn[hidden]{display:none}
+.editing .tl li.stop,.editing .tl li.leg{padding-right:44px}
+.tl li>button.ed{position:absolute;right:0;top:10px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;display:grid;place-items:center;padding:0;box-shadow:none}
+.tl li.ins{padding-left:44px;margin:2px 0}
+.tl li.ins button{width:100%;border:1.5px dashed var(--line);background:none;border-radius:12px;padding:6px;color:var(--muted);font-size:14px}
+.edhint{background:#FFF7E6;color:#7A4A00;border-radius:12px;padding:8px 12px;font-size:14px;margin:8px 0}
+dialog.editor{border:0;border-radius:22px;padding:0;width:min(520px,100vw - 24px);max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.editor::backdrop{background:rgba(20,28,36,.45)}
+.editor form{padding:18px 20px 20px;display:grid;gap:12px}
+.editor h3{margin:0;font-size:20px;font-weight:400}
+.editor label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.editor input,.editor select,.editor textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.editor textarea{min-height:70px;resize:vertical}
+.editor .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.editor .seg{margin:0}
+.editor .row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:4px}
+.editor .row .right{display:flex;gap:8px;margin-left:auto}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-size:15px;background:var(--soft)}
+.btn.primary{background:var(--ink);color:var(--card)}
+.btn.danger{background:none;color:#C0392B;padding-left:0}
+.btn.danger.sure{background:#C0392B;color:#fff;padding-left:16px}
+.check{display:flex!important;grid-template-columns:none;align-items:center;gap:8px!important;color:var(--ink)!important}
+.check input{width:auto}
+.picked{font-size:13px;color:var(--muted)}
+.georow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.geores{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.geores button{width:100%;text-align:left;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;color:inherit}
+.geores button.on{border-color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 20%,transparent)}
+.geores .none{font-size:13px;color:var(--muted)}
+.pickbar{position:fixed;z-index:5;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:999px;padding:10px 16px;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.pickbar[hidden]{display:none}
+.pickbar button{border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:999px;padding:4px 12px}
+.picking #map{cursor:crosshair}
+.toast{position:fixed;z-index:6;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:14px;padding:10px 16px;font-size:15px;max-width:calc(100vw - 32px)}
+.toast[hidden]{display:none}
+.toast.bad{background:#C0392B;color:#fff}
+@media (max-width:820px){dialog.editor{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92dvh}.edbtn{top:2px;right:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -153,10 +209,14 @@ ol.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
   <button type="button" id="overview">看整天路線</button>
 </div>
 
-<aside class="panel" aria-label="每日行程">
+<aside class="panel" id="panel" aria-label="每日行程">
+  <div class="grabzone" id="grabzone">
+  <button type="button" class="grab" id="grab" aria-label="展開行程列表" aria-expanded="false"><span></span></button>
   <div class="head">
     <h1>2027 冬日家族旅行</h1>
+    <button type="button" class="edbtn" id="edbtn" hidden aria-pressed="false">✎ 編輯</button>
     <p>名古屋進出，高山、白川鄉、金澤 7 天 6 夜，4 人</p>
+  </div>
   </div>
   <nav class="days" id="days" aria-label="選擇日期"></nav>
   <div class="scroll" id="scroll">
@@ -164,6 +224,7 @@ ol.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
     <p class="stay" id="dayStay"></p>
     <div id="variantBox"></div>
     <ol class="tl" id="tl"></ol>
+    <p class="source" id="source"></p>
     <div class="more">
       <details><summary>航班、住宿與票券</summary><table id="overviewTbl"></table></details>
       <details><summary>搶票日曆（台灣時間）</summary><table id="bookingTbl"></table>
@@ -175,251 +236,25 @@ ol.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
     </div>
   </div>
 </aside>
+<div class="pickbar" id="pickbar" hidden><span>點地圖選位置</span><button type="button" id="pickCancel">取消</button></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog class="editor" id="editor"><form id="edform" method="dialog"></form></dialog>
+<dialog class="editor" id="pwdlg"><form id="pwform" method="dialog">
+  <h3>輸入編輯密碼</h3>
+  <label>家人共用的密碼<input type="password" id="pwin" autocomplete="current-password" required></label>
+  <p class="picked" id="pwerr"></p>
+  <div class="row"><div class="right"><button type="button" class="btn" id="pwcancel">取消</button><button class="btn primary" value="ok">確定</button></div></div>
+</form></dialog>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
-/* 2027 冬季家庭旅遊資料：依《2027 日本名古屋、高山、白川鄉、金澤 7天6夜冬季旅遊行程計劃書》整理。
-   座標取自 OpenStreetMap（Nominatim，2026/11/29 查詢）；標 approx 者為概略位置。
-   leg.est = true 表示計劃書沒寫時間，為步行距離估算。 */
-const PLACES={
-  ngo:{n:'中部國際機場',en:'Chubu Centrair',ll:[34.85994,136.81618]},
-  meitetsu_nagoya:{n:'名鐵名古屋站',ll:[35.16845,136.88481]},
-  jr_nagoya:{n:'JR 名古屋站',ll:[35.17030,136.88300]},
-  takayama_st:{n:'JR 高山站',ll:[36.14110,137.25160]},
-  nohi_bc:{n:'濃飛巴士中心',ll:[36.14040,137.25080],approx:true},
-  ouan:{n:'高山櫻庵',en:'Takayama Ouan',ll:[36.13856,137.25190]},
-  sanmachi:{n:'高山老街（上三之町）',ll:[36.14169,137.25951]},
-  maruaki:{n:'丸明 飛驒高山店',ll:[36.14180,137.25550],approx:true},
-  shirakawa_bt:{n:'白川鄉巴士站',ll:[36.26202,136.90687]},
-  shiroyama:{n:'城山天守閣展望台',ll:[36.26320,136.90830],approx:true},
-  wada:{n:'和田家',ll:[36.25993,136.90730]},
-  myozenji:{n:'明善寺',ll:[36.25591,136.90659]},
-  ogimachi:{n:'白川鄉合掌村',ll:[36.25780,136.90700]},
-  hida_folk:{n:'飛驒之里',ll:[36.13149,137.23570]},
-  miyagawa:{n:'宮川朝市',ll:[36.14469,137.25785]},
-  jinya:{n:'高山陣屋',ll:[36.13969,137.25762]},
-  hirayu_mori:{n:'平湯之森',ll:[36.18916,137.55133]},
-  higashiyama:{n:'東山遊步道',ll:[36.14450,137.26800],approx:true},
-  showakan:{n:'飛驒高山昭和館',ll:[36.14405,137.26002]},
-  kanazawa_st:{n:'金澤站',ll:[36.57850,136.64946]},
-  tsuzumi:{n:'金澤站鼓門',ll:[36.57779,136.64910]},
-  nikko:{n:'金澤日航酒店',en:'Hotel Nikko Kanazawa',ll:[36.57636,136.64928]},
-  forus:{n:'金澤 Forus 百貨',ll:[36.57928,136.64975]},
-  omicho:{n:'近江町市場',ll:[36.57187,136.65578]},
-  kenrokuen:{n:'兼六園',ll:[36.56243,136.66235]},
-  museum21:{n:'金澤 21 世紀美術館',ll:[36.56084,136.65821]},
-  higashi_chaya:{n:'東茶屋街',ll:[36.57256,136.66668]},
-  korinbo:{n:'香林坊',ll:[36.56230,136.65370]},
-  shin_takaoka:{n:'新高岡站',ll:[36.72664,137.01135]},
-  takaoka_st:{n:'JR 高岡站',ll:[36.75460,137.02510],approx:true},
-  amaharashi_st:{n:'JR 雨晴站',ll:[36.81654,137.03739]},
-  yoshitsune:{n:'義經岩',ll:[36.81497,137.04228]},
-  michinoeki:{n:'道之驛 雨晴',ll:[36.81471,137.04179]},
-  toyama_st:{n:'富山站',ll:[36.70161,137.21287]},
-  kansui:{n:'富岩運河環水公園',ll:[36.70970,137.21230]},
-  tsuruga:{n:'敦賀站',ll:[35.64539,136.07569]},
-  kanayama_st:{n:'金山站',ll:[35.14330,136.90060]},
-  meitetsu_inn:{n:'名鐵 Inn 名古屋金山別館',ll:[35.14522,136.90067],approx:true},
-  sakae_st:{n:'榮站',ll:[35.16938,136.90861]},
-  oasis21:{n:'綠洲 21',ll:[35.17109,136.90964]},
-  mirai_tower:{n:'MIRAI TOWER（名古屋電視塔）',ll:[35.17240,136.90840],approx:true},
-  yabaton:{n:'矢場とん',ll:[35.16753,136.90793]},
-  atsuta:{n:'熱田神宮',ll:[35.12543,136.90925]},
-  horaiken:{n:'熱田蓬萊軒',ll:[35.12014,136.90689]},
-  osu:{n:'大須商店街',ll:[35.15970,136.90300]},
-  osu_kannon:{n:'大須觀音',ll:[35.15967,136.89931]},
-  nagoya_castle:{n:'名古屋城',ll:[35.18440,136.90010]},
-};
-
-/* mode: flight | rail | subway | bus | taxi | walk */
-const S=(p,time,title,note,opt)=>Object.assign({t:'stop',p,time,title:title||PLACES[p].n,note},opt||{});
-const L=(mode,from,to,line,dur,opt)=>Object.assign({t:'leg',mode,from,to,line,dur},opt||{});
-
-const D3_EVENING=[
-  L('walk','kanazawa_st','nikko','步行至東口旁','約 3 分',{est:true}),
-  S('nikko','16:50','金澤日航酒店 入住','建議保留兩間雙人房（兩套衛浴），免費取消期限前退掉多餘的四人房訂單。'),
-  L('walk','nikko','tsuzumi','步行','約 3 分',{est:true}),
-  S('tsuzumi','傍晚','金澤站鼓門','拍點燈後的鼓門，順逛百番街。'),
-  L('walk','tsuzumi','forus','步行','約 3 分',{est:true}),
-  S('forus','–20:30','金澤 Forus 與晚餐','晚餐 Morimori 迴轉壽司（抵達先抽號碼牌）或金澤黑輪（關東煮）。'),
-];
-
-const DAYS=[
-{id:1,date:'1/26',wd:'二',title:'桃園飛名古屋，直奔高山',base:'高山',items:[
-  L('flight',null,'ngo','中華航空 CI154','約 2 小時 30 分',{dep:'07:40',arr:'11:10',from_n:'台北桃園 TPE'}),
-  S('ngo','11:10','抵達中部國際機場','入境領行李後，步行到交通廣場搭名鐵。'),
-  L('rail','ngo','meitetsu_nagoya','名鐵 μ-SKY（全車指定席）','約 28 分',{dep:'12:17',arr:'12:45'}),
-  S('jr_nagoya','12:45','JR 名古屋站','兌換「JR 高山、北陸地區周遊券」與車票。',{warn:'名鐵 12:45 到站、飛驒 11 號 12:48 發車，只有 3 分鐘要換站又要兌換周遊券，實際上很難趕上。建議直接訂 14:48 飛驒 13 號（17:13 到高山）。'}),
-  L('rail','jr_nagoya','takayama_st','JR 特急飛驒 11 號','約 2 小時 25 分',{dep:'12:48',arr:'15:12',alt:'或 14:48 飛驒 13 號，17:13 到'}),
-  L('walk','takayama_st','ouan','步行','5 分'),
-  S('ouan','15:30','高山櫻庵 入住','和洋室四人房，有頂樓天然溫泉、免費貸切風呂與宵夜拉麵。'),
-  L('walk','ouan','sanmachi','步行','約 12 分',{est:true}),
-  S('sanmachi','15:30–18:00','高山老街散步','飛驒牛握壽司、飛驒牛可樂餅、牛奶布丁、清酒試飲。'),
-  L('walk','sanmachi','maruaki','步行','約 8 分',{est:true}),
-  S('maruaki','18:30','飛驒牛燒肉晚餐','丸明飛驒高山店：1 個月前預約，或 17:15 前現場抽號碼牌。'),
-  L('walk','maruaki','ouan','步行','約 10 分',{est:true}),
-  S('ouan','–22:00','回飯店泡湯','頂樓溫泉、貸切風呂、宵夜拉麵。'),
-]},
-{id:2,date:'1/27',wd:'三',title:'白川鄉或高山慢遊',base:'高山',plan:'AB',variants:{
- A:{label:'方案 A 晴天首選',sub:'輕裝往返白川鄉',items:[
-  S('ouan','07:30','大行李留在飯店','輕裝出發，4 件冬季大行李不用跟著去合掌村。'),
-  L('walk','ouan','nohi_bc','步行','約 3 分',{est:true}),
-  L('bus','nohi_bc','shirakawa_bt','濃飛巴士（預約制）','50 分',{dep:'07:50',arr:'08:40',alt:'或 08:50 自由席'}),
-  S('shirakawa_bt','08:40','抵達白川鄉'),
-  L('bus','shirakawa_bt','shiroyama','展望台接駁車','約 10 分',{est:true}),
-  S('shiroyama','上午','城山天守閣展望台','俯瞰合掌村雪景，拍全家福。'),
-  L('walk','shiroyama','wada','步行下山','約 20 分',{est:true}),
-  S('wada','中午','和田家','合掌村最大的合掌造民家之一。'),
-  L('walk','wada','myozenji','步行','約 6 分',{est:true}),
-  S('myozenji','–14:00','明善寺與三小屋','三小屋打卡點，午餐在合掌造咖啡廳。'),
-  L('walk','myozenji','shirakawa_bt','步行','約 8 分',{est:true}),
-  L('bus','shirakawa_bt','nohi_bc','濃飛巴士','50 分',{dep:'14:00',arr:'14:50',alt:'或 15:15 班'}),
-  L('walk','nohi_bc','ouan','步行','約 3 分',{est:true}),
-  S('ouan','–17:15','回飯店泡湯、下午茶'),
-  L('taxi','ouan','hida_folk','計程車','約 10 分',{optional:true}),
-  S('hida_folk','17:30–19:00','飛驒之里冬季點燈','選配。17:30–20:30 開放，大人 ¥300，合掌造倒映在結冰池面。',{optional:true}),
-  L('taxi','hida_folk','ouan','計程車回市區','約 10 分',{optional:true}),
-  S('ouan','晚上','市區晚餐、貸切風呂'),
- ]},
- B1:{label:'方案 B 陰雪備案',sub:'B1 平湯之森泡雪見露天風呂',items:[
-  S('ouan','08:00','飯店早餐'),
-  L('walk','ouan','miyagawa','步行','約 10 分',{est:true}),
-  S('miyagawa','08:00–09:30','宮川朝市','在地小吃與朝市旁手沖咖啡。'),
-  L('walk','miyagawa','nohi_bc','步行','約 12 分',{est:true}),
-  L('bus','nohi_bc','hirayu_mori','濃飛巴士往平湯溫泉','約 60 分',{dep:'09:45',note:'車資自費，周遊券不含'}),
-  S('hirayu_mori','上午–14:30','平湯之森','白雪森林中 16 座露天溫泉池，大人 ¥700，館內吃飛驒牛定食。'),
-  L('bus','hirayu_mori','nohi_bc','濃飛巴士回高山','約 60 分'),
-  L('walk','nohi_bc','ouan','步行','約 3 分',{est:true}),
-  S('ouan','15:30','回飯店休息、提早晚餐'),
-  L('bus','ouan','hida_folk','點燈接駁巴士或計程車','約 10 分',{dep:'17:15'}),
-  S('hida_folk','17:30–19:00','飛驒之里冬季點燈','17:30–20:30 開放。'),
-  L('taxi','hida_folk','ouan','計程車回飯店','約 10 分'),
-  S('ouan','晚上','貸切風呂'),
- ]},
- B2:{label:'方案 B 陰雪備案',sub:'B2 高山古蹟與昭和懷舊漫步',items:[
-  S('ouan','08:00','飯店早餐'),
-  L('walk','ouan','miyagawa','步行','約 10 分',{est:true}),
-  S('miyagawa','08:00–09:30','宮川朝市','在地小吃與朝市旁手沖咖啡。'),
-  L('walk','miyagawa','jinya','步行','約 6 分',{est:true}),
-  S('jinya','09:45','高山陣屋','江戶時代官府建築，零額外車資。'),
-  L('walk','jinya','higashiyama','步行','約 15 分',{est:true}),
-  S('higashiyama','上午','東山遊步道','雪中寺廟群。'),
-  L('walk','higashiyama','showakan','步行','約 12 分',{est:true}),
-  S('showakan','–14:30','飛驒高山昭和館','拍懷舊照，中午吃高山拉麵。'),
-  L('walk','showakan','ouan','步行','約 15 分',{est:true}),
-  S('ouan','15:30','回飯店休息、提早晚餐'),
-  L('bus','ouan','hida_folk','點燈接駁巴士或計程車','約 10 分',{dep:'17:15'}),
-  S('hida_folk','17:30–19:00','飛驒之里冬季點燈','17:30–20:30 開放。'),
-  L('taxi','hida_folk','ouan','計程車回飯店','約 10 分'),
-  S('ouan','晚上','貸切風呂'),
- ]},
-}},
-{id:3,date:'1/28',wd:'四',title:'移動到金澤',base:'金澤',plan:'AB',variants:{
- A:{label:'方案 A 晴天首選',sub:'高山半日遊，直達金澤',items:[
-  S('ouan','08:00','退房、寄放行李'),
-  L('walk','ouan','miyagawa','步行','約 10 分',{est:true}),
-  S('miyagawa','08:00–','宮川朝市','烤飛驒牛串、布丁、手沖咖啡。'),
-  L('walk','miyagawa','jinya','步行','約 6 分',{est:true}),
-  S('jinya','–12:15','高山陣屋與午餐','午餐吃高山中華拉麵或飛驒牛朴葉味噌燒。'),
-  L('walk','jinya','ouan','步行回飯店領行李','約 8 分',{est:true}),
-  L('walk','ouan','nohi_bc','步行','約 3 分',{est:true}),
-  L('bus','nohi_bc','kanazawa_st','預約制高速巴士，中途免換車','約 2 小時 15 分',{dep:'12:50',arr:'15:05',alt:'或 14:50 班'}),
-  S('kanazawa_st','15:05','抵達金澤站前西口'),
-  ...D3_EVENING]},
- B:{label:'方案 B 陰雪備案',sub:'順路白川鄉，再轉金澤',items:[
-  S('ouan','08:30','退房'),
-  L('walk','ouan','nohi_bc','步行','約 3 分',{est:true}),
-  L('bus','nohi_bc','shirakawa_bt','濃飛巴士（大行李放下層行李艙）','50 分',{dep:'08:50',arr:'09:40',alt:'或預約 09:50 班'}),
-  S('shirakawa_bt','09:40','白川鄉寄放行李','4 件行李寄放巴士站投幣櫃或人工寄物處。'),
-  L('walk','shirakawa_bt','ogimachi','步行','約 5 分',{est:true}),
-  S('ogimachi','約 4 小時','逛白川鄉合掌村','和田家、明善寺、三小屋；體力許可可搭接駁車上展望台。'),
-  L('walk','ogimachi','shirakawa_bt','步行回巴士站領行李','約 5 分',{est:true}),
-  L('bus','shirakawa_bt','kanazawa_st','預約制高速巴士，直達','約 1 小時 25 分',{dep:'15:10',arr:'16:35',alt:'或 15:55 班'}),
-  S('kanazawa_st','16:35','抵達金澤站前西口'),
-  ...D3_EVENING]},
-}},
-{id:4,date:'1/29',wd:'五',title:'金澤海鮮、雪吊與茶屋街',base:'金澤',items:[
-  S('nikko','08:15','從飯店出發'),
-  L('walk','nikko','omicho','步行（或巴士 2 站）','15 分'),
-  S('omicho','08:30–10:30','近江町市場早午餐','冬季限定松葉蟹、香箱蟹、甜蝦海鮮丼、現烤海鮮串。'),
-  L('bus','omicho','kenrokuen','巴士','約 10 分'),
-  S('kenrokuen','10:45–12:45','兼六園','冬季限定松樹雪吊與徽軫燈籠；時間夠可順遊對面的金澤城公園。'),
-  L('walk','kenrokuen','museum21','步行','約 6 分',{est:true}),
-  S('museum21','13:00–14:30','加賀料理午餐、21 世紀美術館','午餐吃治部煮等加賀鄉土料理，美術館周邊選配。'),
-  L('bus','museum21','higashi_chaya','巴士','約 10 分'),
-  S('higashi_chaya','15:00–17:30','東茶屋街','箔一金箔霜淇淋、抹茶和菓子，採買金箔保養品與加賀棒茶。'),
-  L('bus','higashi_chaya','korinbo','巴士','約 10 分',{est:true}),
-  S('korinbo','18:00–20:30','香林坊逛街與晚餐','能登牛料理或在地居酒屋；也可回金澤站周邊。'),
-  L('bus','korinbo','nikko','巴士回金澤站','約 10 分',{est:true}),
-]},
-{id:5,date:'1/30',wd:'六',title:'海上立山，傍晚到名古屋',base:'名古屋',plan:'SR',variants:{
- S:{label:'晴天首選',sub:'雨晴海岸看海上立山連峰',items:[
-  S('kanazawa_st','07:30','大行李寄放金澤站投幣櫃'),
-  L('rail','kanazawa_st','shin_takaoka','北陸新幹線','13 分'),
-  L('rail','shin_takaoka','takaoka_st','JR 城端線 1 站','約 3 分',{est:true,warn:'計劃書寫新高岡直接轉冰見線，但冰見線是從 JR 高岡站發車。新高岡要先搭城端線 1 站到高岡，或步行約 20 分。'}),
-  L('rail','takaoka_st','amaharashi_st','JR 冰見線（約 1 小時 1 班）','20 分'),
-  L('walk','amaharashi_st','yoshitsune','步行','5 分'),
-  S('yoshitsune','–11:30','義經岩與女岩','拍「女岩＋海上立山連峰」。'),
-  L('walk','yoshitsune','michinoeki','步行','約 2 分',{est:true}),
-  S('michinoeki','11:45–12:30','道之驛 雨晴 午餐','2 樓景觀餐廳吃白蝦漢堡、冰見烏龍麵；或回金澤站百番街買能登牛燒肉便當、螃蟹壽司便當上車吃。',{warn:'在道之驛吃到 12:30 的話，趕不上金澤 12:48 的劍號，請改搭 13:48 劍號（14:45 白鷺號）。'}),
-  L('walk','michinoeki','amaharashi_st','步行','約 6 分',{est:true}),
-  L('rail','amaharashi_st','takaoka_st','JR 冰見線','20 分'),
-  L('rail','takaoka_st','shin_takaoka','JR 城端線 1 站','約 3 分',{est:true}),
-  L('rail','shin_takaoka','kanazawa_st','北陸新幹線','13 分'),
-  S('kanazawa_st','12:30','金澤站領行李'),
- ]},
- R:{label:'雨雪備案',sub:'富山市區與環水公園',items:[
-  S('kanazawa_st','07:30','大行李寄放金澤站投幣櫃'),
-  L('rail','kanazawa_st','toyama_st','北陸新幹線','20 分'),
-  L('walk','toyama_st','kansui','步行','約 12 分',{est:true}),
-  S('kansui','上午','富岩運河環水公園','「世界最美星巴克」所在的公園。'),
-  L('walk','kansui','toyama_st','步行','約 12 分',{est:true}),
-  S('toyama_st','11:45–12:30','富山站午餐','とやマルシェ：白えび亭（白蝦天婦羅丼）、すし玉迴轉壽司或麺家いろは（富山黑拉麵）。'),
-  L('rail','toyama_st','kanazawa_st','北陸新幹線','20 分'),
-  S('kanazawa_st','12:30','金澤站領行李'),
- ]},
-},tail:[
-  L('rail','kanazawa_st','tsuruga','北陸新幹線 劍號','42 分',{dep:'12:48',arr:'13:30',alt:'或 13:48–14:30'}),
-  L('rail','tsuruga','jr_nagoya','JR 特急白鷺號（經米原）','1 小時 38 分',{dep:'13:45',arr:'15:23',alt:'或 14:45–16:23',note:'周遊券只到米原，米原到名古屋要補票'}),
-  L('rail','jr_nagoya','kanayama_st','轉乘到金山','約 5 分',{est:true}),
-  L('walk','kanayama_st','meitetsu_inn','步行','約 3 分',{est:true}),
-  S('meitetsu_inn','16:15','名鐵 Inn 名古屋金山別館 入住','高級大床房 × 2 間。'),
-  L('walk','meitetsu_inn','kanayama_st','步行','約 3 分',{est:true}),
-  L('subway','kanayama_st','sakae_st','地下鐵名城線','7 分'),
-  S('sakae_st','16:30–','榮商圈','百貨、Alpen 名古屋店；下午茶 HARBS 榮本店（水果千層）。'),
-  L('walk','sakae_st','oasis21','步行','約 4 分',{est:true}),
-  S('oasis21','傍晚','綠洲 21'),
-  L('walk','oasis21','mirai_tower','步行','約 3 分',{est:true}),
-  S('mirai_tower','傍晚','MIRAI TOWER 夜景','中部電力 MIRAI TOWER（名古屋電視塔）。'),
-  L('walk','mirai_tower','yabaton','步行','約 8 分',{est:true}),
-  S('yabaton','–21:00','名古屋晚餐','矢場とん味噌豬排，或世界的山將、風來坊手羽先。'),
-  L('subway','sakae_st','kanayama_st','地下鐵名城線回金山','7 分'),
-]},
-{id:6,date:'1/31',wd:'日',title:'熱田神宮、鰻魚飯、大須',base:'名古屋',items:[
-  S('meitetsu_inn','09:00','從飯店出發'),
-  L('rail','kanayama_st','atsuta','名鐵 1 站到神宮前站','3 分',{alt:'或名城線到熱田神宮西站'}),
-  S('atsuta','09:00–','參拜熱田神宮'),
-  L('walk','atsuta','horaiken','步行','約 8 分',{est:true}),
-  S('horaiken','10:30 前登記','熱田蓬萊軒鰻魚飯三吃','10:30 前先派人到神宮店或本店登記第一輪候位。'),
-  L('subway','atsuta','osu','地下鐵名城線到上前津站','10 分'),
-  S('osu','13:00–15:30','大須商店街','古著、潮牌、動漫雜貨；李桑台灣炸雞、鯛福茶庵、新雀本店烤糰子。'),
-  L('walk','osu','osu_kannon','步行','約 5 分',{est:true}),
-  S('osu_kannon','15:30','大須觀音'),
-  L('subway','osu_kannon','nagoya_castle','地下鐵名城線到名古屋城站','10 分',{optional:true}),
-  S('nagoya_castle','15:45–17:00','名古屋城（選配）','本丸御殿與金鯱；16:30 停止入園、17:00 閉園。逛街意猶未盡可省略。',{optional:true}),
-  L('subway','nagoya_castle','sakae_st','地下鐵到榮','約 5 分',{est:true}),
-  S('sakae_st','18:00–20:30','最後補貨與晚餐','山本屋總本家味噌烏龍麵或味仙台灣拉麵，外帶天むす當宵夜。名古屋站周邊亦可。'),
-  L('subway','sakae_st','kanayama_st','地下鐵名城線回金山','7 分'),
-]},
-{id:7,date:'2/1',wd:'一',title:'名古屋飛回桃園',base:'',items:[
-  S('meitetsu_inn','06:45','退房'),
-  L('walk','meitetsu_inn','kanayama_st','步行','2–3 分'),
-  L('rail','kanayama_st','ngo','名鐵 μ-SKY（全車指定席）','約 25 分',{dep:'07:23',arr:'07:48',alt:'或 07:53 班'}),
-  S('ngo','07:50','中部國際機場','報到託運；客美多咖啡小倉吐司，免稅店買坂角總本舖蝦餅。'),
-  L('flight','ngo',null,'中華航空 CI151','約 3 小時 25 分',{dep:'09:50',arr:'12:15',to_n:'台北桃園 TPE'}),
-]},
-];
-
+/* ================= 行程資料來源設定 =================
+   pubId：Google 試算表「檔案 → 共用 → 發佈到網路」後，網址 /d/e/ 與 /pub 之間那串（2PACX- 開頭）。
+   gid：各分頁網址最後的 #gid= 數字。三個都填好才會讀試算表；留空就用 repo 的 data/*.csv。 */
+const SHEET={script:'https://script.google.com/macros/s/AKfycbxeCoH3t-19DR22GbMoQNbv1b3Q5VhpNrZV_jox_mwL_x-HGMO_EmVRfElvwUNecCy7yA/exec',pubId:'',gid:{places:'',days:'',itinerary:''}};
+/* script：Apps Script「網頁應用程式」網址（https://script.google.com/macros/s/…/exec）。填了就能讀寫試算表、在網站上編輯；pubId 只能唯讀。 */
+/* ==================================================== */
+const FALLBACK={"places": "id,name,lat,lng,approx\nngo,中部國際機場,34.85994,136.81618,\nmeitetsu_nagoya,名鐵名古屋站,35.16845,136.88481,\njr_nagoya,JR 名古屋站,35.1703,136.883,\ntakayama_st,JR 高山站,36.1411,137.2516,\nnohi_bc,濃飛巴士中心,36.1404,137.2508,Y\nouan,高山櫻庵,36.13856,137.2519,\nsanmachi,高山老街（上三之町）,36.14169,137.25951,\nmaruaki,丸明 飛驒高山店,36.1418,137.2555,Y\nshirakawa_bt,白川鄉巴士站,36.26202,136.90687,\nshiroyama,城山天守閣展望台,36.2632,136.9083,Y\nwada,和田家,36.25993,136.9073,\nmyozenji,明善寺,36.25591,136.90659,\nogimachi,白川鄉合掌村,36.2578,136.907,\nhida_folk,飛驒之里,36.13149,137.2357,\nmiyagawa,宮川朝市,36.14469,137.25785,\njinya,高山陣屋,36.13969,137.25762,\nhirayu_mori,平湯之森,36.18916,137.55133,\nhigashiyama,東山遊步道,36.1445,137.268,Y\nshowakan,飛驒高山昭和館,36.14405,137.26002,\nkanazawa_st,金澤站,36.5785,136.64946,\ntsuzumi,金澤站鼓門,36.57779,136.6491,\nnikko,金澤日航酒店,36.57636,136.64928,\nforus,金澤 Forus 百貨,36.57928,136.64975,\nomicho,近江町市場,36.57187,136.65578,\nkenrokuen,兼六園,36.56243,136.66235,\nmuseum21,金澤 21 世紀美術館,36.56084,136.65821,\nhigashi_chaya,東茶屋街,36.57256,136.66668,\nkorinbo,香林坊,36.5623,136.6537,\nshin_takaoka,新高岡站,36.72664,137.01135,\ntakaoka_st,JR 高岡站,36.7546,137.0251,Y\namaharashi_st,JR 雨晴站,36.81654,137.03739,\nyoshitsune,義經岩,36.81497,137.04228,\nmichinoeki,道之驛 雨晴,36.81471,137.04179,\ntoyama_st,富山站,36.70161,137.21287,\nkansui,富岩運河環水公園,36.7097,137.2123,\ntsuruga,敦賀站,35.64539,136.07569,\nkanayama_st,金山站,35.1433,136.9006,\nmeitetsu_inn,名鐵 Inn 名古屋金山別館,35.14522,136.90067,Y\nsakae_st,榮站,35.16938,136.90861,\noasis21,綠洲 21,35.17109,136.90964,\nmirai_tower,MIRAI TOWER（名古屋電視塔）,35.1724,136.9084,Y\nyabaton,矢場とん,35.16753,136.90793,\natsuta,熱田神宮,35.12543,136.90925,\nhoraiken,熱田蓬萊軒,35.12014,136.90689,\nosu,大須商店街,35.1597,136.903,\nosu_kannon,大須觀音,35.15967,136.89931,\nnagoya_castle,名古屋城,35.1844,136.9001,\n", "days": "day,date,weekday,title,stay\n1,1/26,二,桃園飛名古屋，直奔高山,ouan\n2,1/27,三,白川鄉或高山慢遊,ouan\n3,1/28,四,移動到金澤,nikko\n4,1/29,五,金澤海鮮、雪吊與茶屋街,nikko\n5,1/30,六,海上立山，傍晚到名古屋,meitetsu_inn\n6,1/31,日,熱田神宮、鰻魚飯、大須,meitetsu_inn\n7,2/1,一,名古屋飛回桃園,\n", "itinerary": "day,variant,type,time,place,title,note,warn,optional,mode,from,to,line,dep,arr,dur,alt,est\n1,,leg,,,,,,,flight,台北桃園 TPE,ngo,中華航空 CI154,07:40,11:10,約 2 小時 30 分,,\n1,,stop,11:10,ngo,抵達中部國際機場,入境領行李後，步行到交通廣場搭名鐵。,,,,,,,,,,,\n1,,leg,,,,,,,rail,ngo,meitetsu_nagoya,名鐵 μ-SKY（全車指定席）,12:17,12:45,約 28 分,,\n1,,stop,12:45,jr_nagoya,,兌換「JR 高山、北陸地區周遊券」與車票。,名鐵 12:45 到站、飛驒 11 號 12:48 發車，只有 3 分鐘要換站又要兌換周遊券，實際上很難趕上。建議直接訂 14:48 飛驒 13 號（17:13 到高山）。,,,,,,,,,,\n1,,leg,,,,,,,rail,jr_nagoya,takayama_st,JR 特急飛驒 11 號,12:48,15:12,約 2 小時 25 分,或 14:48 飛驒 13 號，17:13 到,\n1,,leg,,,,,,,walk,takayama_st,ouan,步行,,,5 分,,\n1,,stop,15:30,ouan,高山櫻庵 入住,和洋室四人房，有頂樓天然溫泉、免費貸切風呂與宵夜拉麵。,,,,,,,,,,,\n1,,leg,,,,,,,walk,ouan,sanmachi,步行,,,約 12 分,,Y\n1,,stop,15:30–18:00,sanmachi,高山老街散步,飛驒牛握壽司、飛驒牛可樂餅、牛奶布丁、清酒試飲。,,,,,,,,,,,\n1,,leg,,,,,,,walk,sanmachi,maruaki,步行,,,約 8 分,,Y\n1,,stop,18:30,maruaki,飛驒牛燒肉晚餐,丸明飛驒高山店：1 個月前預約，或 17:15 前現場抽號碼牌。,,,,,,,,,,,\n1,,leg,,,,,,,walk,maruaki,ouan,步行,,,約 10 分,,Y\n1,,stop,–22:00,ouan,回飯店泡湯,頂樓溫泉、貸切風呂、宵夜拉麵。,,,,,,,,,,,\n2,A,variant,,,A 晴天首選,輕裝往返白川鄉,,,,,,,,,,,\n2,A,stop,07:30,ouan,大行李留在飯店,輕裝出發，4 件冬季大行李不用跟著去合掌村。,,,,,,,,,,,\n2,A,leg,,,,,,,walk,ouan,nohi_bc,步行,,,約 3 分,,Y\n2,A,leg,,,,,,,bus,nohi_bc,shirakawa_bt,濃飛巴士（預約制）,07:50,08:40,50 分,或 08:50 自由席,\n2,A,stop,08:40,shirakawa_bt,抵達白川鄉,,,,,,,,,,,,\n2,A,leg,,,,,,,bus,shirakawa_bt,shiroyama,展望台接駁車,,,約 10 分,,Y\n2,A,stop,上午,shiroyama,,俯瞰合掌村雪景，拍全家福。,,,,,,,,,,,\n2,A,leg,,,,,,,walk,shiroyama,wada,步行下山,,,約 20 分,,Y\n2,A,stop,中午,wada,,合掌村最大的合掌造民家之一。,,,,,,,,,,,\n2,A,leg,,,,,,,walk,wada,myozenji,步行,,,約 6 分,,Y\n2,A,stop,–14:00,myozenji,明善寺與三小屋,三小屋打卡點，午餐在合掌造咖啡廳。,,,,,,,,,,,\n2,A,leg,,,,,,,walk,myozenji,shirakawa_bt,步行,,,約 8 分,,Y\n2,A,leg,,,,,,,bus,shirakawa_bt,nohi_bc,濃飛巴士,14:00,14:50,50 分,或 15:15 班,\n2,A,leg,,,,,,,walk,nohi_bc,ouan,步行,,,約 3 分,,Y\n2,A,stop,–17:15,ouan,回飯店泡湯、下午茶,,,,,,,,,,,,\n2,A,leg,,,,,,Y,taxi,ouan,hida_folk,計程車,,,約 10 分,,\n2,A,stop,17:30–19:00,hida_folk,飛驒之里冬季點燈,選配。17:30–20:30 開放，大人 ¥300，合掌造倒映在結冰池面。,,Y,,,,,,,,,\n2,A,leg,,,,,,Y,taxi,hida_folk,ouan,計程車回市區,,,約 10 分,,\n2,A,stop,晚上,ouan,市區晚餐、貸切風呂,,,,,,,,,,,,\n2,B1,variant,,,B1 平湯泡湯,平湯之森泡雪見露天風呂,,,,,,,,,,,\n2,B1,stop,08:00,ouan,飯店早餐,,,,,,,,,,,,\n2,B1,leg,,,,,,,walk,ouan,miyagawa,步行,,,約 10 分,,Y\n2,B1,stop,08:00–09:30,miyagawa,,在地小吃與朝市旁手沖咖啡。,,,,,,,,,,,\n2,B1,leg,,,,,,,walk,miyagawa,nohi_bc,步行,,,約 12 分,,Y\n2,B1,leg,,,,車資自費，周遊券不含,,,bus,nohi_bc,hirayu_mori,濃飛巴士往平湯溫泉,09:45,,約 60 分,,\n2,B1,stop,上午–14:30,hirayu_mori,,白雪森林中 16 座露天溫泉池，大人 ¥700，館內吃飛驒牛定食。,,,,,,,,,,,\n2,B1,leg,,,,,,,bus,hirayu_mori,nohi_bc,濃飛巴士回高山,,,約 60 分,,\n2,B1,leg,,,,,,,walk,nohi_bc,ouan,步行,,,約 3 分,,Y\n2,B1,stop,15:30,ouan,回飯店休息、提早晚餐,,,,,,,,,,,,\n2,B1,leg,,,,,,,bus,ouan,hida_folk,點燈接駁巴士或計程車,17:15,,約 10 分,,\n2,B1,stop,17:30–19:00,hida_folk,飛驒之里冬季點燈,17:30–20:30 開放。,,,,,,,,,,,\n2,B1,leg,,,,,,,taxi,hida_folk,ouan,計程車回飯店,,,約 10 分,,\n2,B1,stop,晚上,ouan,貸切風呂,,,,,,,,,,,,\n2,B2,variant,,,B2 高山古蹟,高山古蹟與昭和懷舊漫步,,,,,,,,,,,\n2,B2,stop,08:00,ouan,飯店早餐,,,,,,,,,,,,\n2,B2,leg,,,,,,,walk,ouan,miyagawa,步行,,,約 10 分,,Y\n2,B2,stop,08:00–09:30,miyagawa,,在地小吃與朝市旁手沖咖啡。,,,,,,,,,,,\n2,B2,leg,,,,,,,walk,miyagawa,jinya,步行,,,約 6 分,,Y\n2,B2,stop,09:45,jinya,,江戶時代官府建築，零額外車資。,,,,,,,,,,,\n2,B2,leg,,,,,,,walk,jinya,higashiyama,步行,,,約 15 分,,Y\n2,B2,stop,上午,higashiyama,,雪中寺廟群。,,,,,,,,,,,\n2,B2,leg,,,,,,,walk,higashiyama,showakan,步行,,,約 12 分,,Y\n2,B2,stop,–14:30,showakan,,拍懷舊照，中午吃高山拉麵。,,,,,,,,,,,\n2,B2,leg,,,,,,,walk,showakan,ouan,步行,,,約 15 分,,Y\n2,B2,stop,15:30,ouan,回飯店休息、提早晚餐,,,,,,,,,,,,\n2,B2,leg,,,,,,,bus,ouan,hida_folk,點燈接駁巴士或計程車,17:15,,約 10 分,,\n2,B2,stop,17:30–19:00,hida_folk,飛驒之里冬季點燈,17:30–20:30 開放。,,,,,,,,,,,\n2,B2,leg,,,,,,,taxi,hida_folk,ouan,計程車回飯店,,,約 10 分,,\n2,B2,stop,晚上,ouan,貸切風呂,,,,,,,,,,,,\n3,A,variant,,,A 晴天首選,高山半日遊，直達金澤,,,,,,,,,,,\n3,A,stop,08:00,ouan,退房、寄放行李,,,,,,,,,,,,\n3,A,leg,,,,,,,walk,ouan,miyagawa,步行,,,約 10 分,,Y\n3,A,stop,08:00–,miyagawa,,烤飛驒牛串、布丁、手沖咖啡。,,,,,,,,,,,\n3,A,leg,,,,,,,walk,miyagawa,jinya,步行,,,約 6 分,,Y\n3,A,stop,–12:15,jinya,高山陣屋與午餐,午餐吃高山中華拉麵或飛驒牛朴葉味噌燒。,,,,,,,,,,,\n3,A,leg,,,,,,,walk,jinya,ouan,步行回飯店領行李,,,約 8 分,,Y\n3,A,leg,,,,,,,walk,ouan,nohi_bc,步行,,,約 3 分,,Y\n3,A,leg,,,,,,,bus,nohi_bc,kanazawa_st,預約制高速巴士，中途免換車,12:50,15:05,約 2 小時 15 分,或 14:50 班,\n3,A,stop,15:05,kanazawa_st,抵達金澤站前西口,,,,,,,,,,,,\n3,B,variant,,,B 陰雪備案,順路白川鄉，再轉金澤,,,,,,,,,,,\n3,B,stop,08:30,ouan,退房,,,,,,,,,,,,\n3,B,leg,,,,,,,walk,ouan,nohi_bc,步行,,,約 3 分,,Y\n3,B,leg,,,,,,,bus,nohi_bc,shirakawa_bt,濃飛巴士（大行李放下層行李艙）,08:50,09:40,50 分,或預約 09:50 班,\n3,B,stop,09:40,shirakawa_bt,白川鄉寄放行李,4 件行李寄放巴士站投幣櫃或人工寄物處。,,,,,,,,,,,\n3,B,leg,,,,,,,walk,shirakawa_bt,ogimachi,步行,,,約 5 分,,Y\n3,B,stop,約 4 小時,ogimachi,逛白川鄉合掌村,和田家、明善寺、三小屋；體力許可可搭接駁車上展望台。,,,,,,,,,,,\n3,B,leg,,,,,,,walk,ogimachi,shirakawa_bt,步行回巴士站領行李,,,約 5 分,,Y\n3,B,leg,,,,,,,bus,shirakawa_bt,kanazawa_st,預約制高速巴士，直達,15:10,16:35,約 1 小時 25 分,或 15:55 班,\n3,B,stop,16:35,kanazawa_st,抵達金澤站前西口,,,,,,,,,,,,\n3,,leg,,,,,,,walk,kanazawa_st,nikko,步行至東口旁,,,約 3 分,,Y\n3,,stop,16:50,nikko,金澤日航酒店 入住,建議保留兩間雙人房（兩套衛浴），免費取消期限前退掉多餘的四人房訂單。,,,,,,,,,,,\n3,,leg,,,,,,,walk,nikko,tsuzumi,步行,,,約 3 分,,Y\n3,,stop,傍晚,tsuzumi,,拍點燈後的鼓門，順逛百番街。,,,,,,,,,,,\n3,,leg,,,,,,,walk,tsuzumi,forus,步行,,,約 3 分,,Y\n3,,stop,–20:30,forus,金澤 Forus 與晚餐,晚餐 Morimori 迴轉壽司（抵達先抽號碼牌）或金澤黑輪（關東煮）。,,,,,,,,,,,\n4,,stop,08:15,nikko,從飯店出發,,,,,,,,,,,,\n4,,leg,,,,,,,walk,nikko,omicho,步行（或巴士 2 站）,,,15 分,,\n4,,stop,08:30–10:30,omicho,近江町市場早午餐,冬季限定松葉蟹、香箱蟹、甜蝦海鮮丼、現烤海鮮串。,,,,,,,,,,,\n4,,leg,,,,,,,bus,omicho,kenrokuen,巴士,,,約 10 分,,\n4,,stop,10:45–12:45,kenrokuen,,冬季限定松樹雪吊與徽軫燈籠；時間夠可順遊對面的金澤城公園。,,,,,,,,,,,\n4,,leg,,,,,,,walk,kenrokuen,museum21,步行,,,約 6 分,,Y\n4,,stop,13:00–14:30,museum21,加賀料理午餐、21 世紀美術館,午餐吃治部煮等加賀鄉土料理，美術館周邊選配。,,,,,,,,,,,\n4,,leg,,,,,,,bus,museum21,higashi_chaya,巴士,,,約 10 分,,\n4,,stop,15:00–17:30,higashi_chaya,,箔一金箔霜淇淋、抹茶和菓子，採買金箔保養品與加賀棒茶。,,,,,,,,,,,\n4,,leg,,,,,,,bus,higashi_chaya,korinbo,巴士,,,約 10 分,,Y\n4,,stop,18:00–20:30,korinbo,香林坊逛街與晚餐,能登牛料理或在地居酒屋；也可回金澤站周邊。,,,,,,,,,,,\n4,,leg,,,,,,,bus,korinbo,nikko,巴士回金澤站,,,約 10 分,,Y\n5,S,variant,,,晴天 雨晴海岸,雨晴海岸看海上立山連峰，兩條都能用 JR 周遊券,,,,,,,,,,,\n5,S,stop,07:30,kanazawa_st,大行李寄放金澤站投幣櫃,,,,,,,,,,,,\n5,S,leg,,,,,,,rail,kanazawa_st,shin_takaoka,北陸新幹線,,,13 分,,\n5,S,leg,,,,,計劃書寫新高岡直接轉冰見線，但冰見線是從 JR 高岡站發車。新高岡要先搭城端線 1 站到高岡，或步行約 20 分。,,rail,shin_takaoka,takaoka_st,JR 城端線 1 站,,,約 3 分,,Y\n5,S,leg,,,,,,,rail,takaoka_st,amaharashi_st,JR 冰見線（約 1 小時 1 班）,,,20 分,,\n5,S,leg,,,,,,,walk,amaharashi_st,yoshitsune,步行,,,5 分,,\n5,S,stop,–11:30,yoshitsune,義經岩與女岩,拍「女岩＋海上立山連峰」。,,,,,,,,,,,\n5,S,leg,,,,,,,walk,yoshitsune,michinoeki,步行,,,約 2 分,,Y\n5,S,stop,11:45–12:30,michinoeki,道之驛 雨晴 午餐,2 樓景觀餐廳吃白蝦漢堡、冰見烏龍麵；或回金澤站百番街買能登牛燒肉便當、螃蟹壽司便當上車吃。,在道之驛吃到 12:30 的話，趕不上金澤 12:48 的劍號，請改搭 13:48 劍號（14:45 白鷺號）。,,,,,,,,,,\n5,S,leg,,,,,,,walk,michinoeki,amaharashi_st,步行,,,約 6 分,,Y\n5,S,leg,,,,,,,rail,amaharashi_st,takaoka_st,JR 冰見線,,,20 分,,\n5,S,leg,,,,,,,rail,takaoka_st,shin_takaoka,JR 城端線 1 站,,,約 3 分,,Y\n5,S,leg,,,,,,,rail,shin_takaoka,kanazawa_st,北陸新幹線,,,13 分,,\n5,S,stop,12:30,kanazawa_st,金澤站領行李,,,,,,,,,,,,\n5,R,variant,,,雨雪 富山市區,富山市區與環水公園，兩條都能用 JR 周遊券,,,,,,,,,,,\n5,R,stop,07:30,kanazawa_st,大行李寄放金澤站投幣櫃,,,,,,,,,,,,\n5,R,leg,,,,,,,rail,kanazawa_st,toyama_st,北陸新幹線,,,20 分,,\n5,R,leg,,,,,,,walk,toyama_st,kansui,步行,,,約 12 分,,Y\n5,R,stop,上午,kansui,,「世界最美星巴克」所在的公園。,,,,,,,,,,,\n5,R,leg,,,,,,,walk,kansui,toyama_st,步行,,,約 12 分,,Y\n5,R,stop,11:45–12:30,toyama_st,富山站午餐,とやマルシェ：白えび亭（白蝦天婦羅丼）、すし玉迴轉壽司或麺家いろは（富山黑拉麵）。,,,,,,,,,,,\n5,R,leg,,,,,,,rail,toyama_st,kanazawa_st,北陸新幹線,,,20 分,,\n5,R,stop,12:30,kanazawa_st,金澤站領行李,,,,,,,,,,,,\n5,,leg,,,,,,,rail,kanazawa_st,tsuruga,北陸新幹線 劍號,12:48,13:30,42 分,或 13:48–14:30,\n5,,leg,,,,周遊券只到米原，米原到名古屋要補票,,,rail,tsuruga,jr_nagoya,JR 特急白鷺號（經米原）,13:45,15:23,1 小時 38 分,或 14:45–16:23,\n5,,leg,,,,,,,rail,jr_nagoya,kanayama_st,轉乘到金山,,,約 5 分,,Y\n5,,leg,,,,,,,walk,kanayama_st,meitetsu_inn,步行,,,約 3 分,,Y\n5,,stop,16:15,meitetsu_inn,名鐵 Inn 名古屋金山別館 入住,高級大床房 × 2 間。,,,,,,,,,,,\n5,,leg,,,,,,,walk,meitetsu_inn,kanayama_st,步行,,,約 3 分,,Y\n5,,leg,,,,,,,subway,kanayama_st,sakae_st,地下鐵名城線,,,7 分,,\n5,,stop,16:30–,sakae_st,榮商圈,百貨、Alpen 名古屋店；下午茶 HARBS 榮本店（水果千層）。,,,,,,,,,,,\n5,,leg,,,,,,,walk,sakae_st,oasis21,步行,,,約 4 分,,Y\n5,,stop,傍晚,oasis21,,,,,,,,,,,,,\n5,,leg,,,,,,,walk,oasis21,mirai_tower,步行,,,約 3 分,,Y\n5,,stop,傍晚,mirai_tower,MIRAI TOWER 夜景,中部電力 MIRAI TOWER（名古屋電視塔）。,,,,,,,,,,,\n5,,leg,,,,,,,walk,mirai_tower,yabaton,步行,,,約 8 分,,Y\n5,,stop,–21:00,yabaton,名古屋晚餐,矢場とん味噌豬排，或世界的山將、風來坊手羽先。,,,,,,,,,,,\n5,,leg,,,,,,,subway,sakae_st,kanayama_st,地下鐵名城線回金山,,,7 分,,\n6,,stop,09:00,meitetsu_inn,從飯店出發,,,,,,,,,,,,\n6,,leg,,,,,,,rail,kanayama_st,atsuta,名鐵 1 站到神宮前站,,,3 分,或名城線到熱田神宮西站,\n6,,stop,09:00–,atsuta,參拜熱田神宮,,,,,,,,,,,,\n6,,leg,,,,,,,walk,atsuta,horaiken,步行,,,約 8 分,,Y\n6,,stop,10:30 前登記,horaiken,熱田蓬萊軒鰻魚飯三吃,10:30 前先派人到神宮店或本店登記第一輪候位。,,,,,,,,,,,\n6,,leg,,,,,,,subway,atsuta,osu,地下鐵名城線到上前津站,,,10 分,,\n6,,stop,13:00–15:30,osu,,古著、潮牌、動漫雜貨；李桑台灣炸雞、鯛福茶庵、新雀本店烤糰子。,,,,,,,,,,,\n6,,leg,,,,,,,walk,osu,osu_kannon,步行,,,約 5 分,,Y\n6,,stop,15:30,osu_kannon,,,,,,,,,,,,,\n6,,leg,,,,,,Y,subway,osu_kannon,nagoya_castle,地下鐵名城線到名古屋城站,,,10 分,,\n6,,stop,15:45–17:00,nagoya_castle,名古屋城（選配）,本丸御殿與金鯱；16:30 停止入園、17:00 閉園。逛街意猶未盡可省略。,,Y,,,,,,,,,\n6,,leg,,,,,,,subway,nagoya_castle,sakae_st,地下鐵到榮,,,約 5 分,,Y\n6,,stop,18:00–20:30,sakae_st,最後補貨與晚餐,山本屋總本家味噌烏龍麵或味仙台灣拉麵，外帶天むす當宵夜。名古屋站周邊亦可。,,,,,,,,,,,\n6,,leg,,,,,,,subway,sakae_st,kanayama_st,地下鐵名城線回金山,,,7 分,,\n7,,stop,06:45,meitetsu_inn,退房,,,,,,,,,,,,\n7,,leg,,,,,,,walk,meitetsu_inn,kanayama_st,步行,,,2–3 分,,\n7,,leg,,,,,,,rail,kanayama_st,ngo,名鐵 μ-SKY（全車指定席）,07:23,07:48,約 25 分,或 07:53 班,\n7,,stop,07:50,ngo,,報到託運；客美多咖啡小倉吐司，免稅店買坂角總本舖蝦餅。,,,,,,,,,,,\n7,,leg,,,,,,,flight,ngo,台北桃園 TPE,中華航空 CI151,09:50,12:15,約 3 小時 25 分,,\n"};
 const OVERVIEW=[
   ['去程','1/26（二）中華航空 CI154','07:40 桃園 → 11:10 名古屋中部國際機場'],
   ['回程','2/1（一）中華航空 CI151','09:50 名古屋 → 12:15 桃園'],
@@ -457,20 +292,58 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile=()=>matchMedia('(max-width:820px)').matches;
 
 /* ---------- state ---------- */
-const state={day:1,ab:'A',b:'B1',sr:'S',sel:null};
-try{const s=JSON.parse(localStorage.getItem('trip27')||'{}');Object.assign(state,s,{sel:null});}catch(e){}
+const state={day:1,ab:'A',b:'B1',sr:'S',sel:null,edit:false};
+try{const s=JSON.parse(localStorage.getItem('trip27')||'{}');Object.assign(state,s,{sel:null,edit:false});}catch(e){}
 try{const m=location.hash.match(/day(\d)/);if(m)state.day=+m[1];}catch(e){}
 function save(){try{localStorage.setItem('trip27',JSON.stringify({day:state.day,ab:state.ab,b:state.b,sr:state.sr}));}catch(e){}}
 
-function itemsOf(d){
-  if(!d.variants)return d.items;
-  let key=d.plan==='AB'?(state.ab==='A'?'A':(d.variants.B?'B':state.b)):state.sr;
-  return [...d.variants[key].items,...(d.tail||[])];
-}
-function variantOf(d){if(!d.variants)return null;return d.plan==='AB'?(state.ab==='A'?d.variants.A:(d.variants.B||d.variants[state.b])):d.variants[state.sr];}
+function codeOf(d){if(!d.plan)return null;if(d.plan==='SR')return d.variants[state.sr]?state.sr:Object.keys(d.variants)[0];
+  if(state.ab==='A'&&d.variants.A)return 'A';if(d.variants.B)return 'B';return d.variants[state.b]?state.b:Object.keys(d.variants).find(k=>k!=='A');}
+function itemsOf(d){const c=codeOf(d);return d.rows.filter(r=>!r.variant||r.variant===c);}
+function variantOf(d){return d.plan?d.variants[codeOf(d)]:null;}
+
+/* ---------- data: Google 試算表 → repo data/*.csv → 頁內備份 ---------- */
+let PLACES={},DAYS=[],SOURCE='',EDITABLE=false,LAST_R=1;
+function parseCSV(text){const rows=[];let row=[],f='',q=false;text=String(text).replace(/^\uFEFF/,'');
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  const head=(rows.shift()||[]).map(h=>h.trim().toLowerCase());
+  return rows.filter(r=>r.some(v=>v.trim()!=='')).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]??'').trim()])));}
+const yes=v=>/^(y|yes|true|1|是|v)$/i.test(v||'');
+const rowsOf=x=>typeof x==='string'?parseCSV(x):x;
+function buildTrip(csv){
+  const places={};for(const p of rowsOf(csv.places)){const lat=parseFloat(p.lat),lng=parseFloat(p.lng);if(!p.id)continue;places[p.id]={n:p.name||p.id,ll:isFinite(lat)&&isFinite(lng)?[lat,lng]:null,approx:yes(p.approx),raw:p};}
+  const days=rowsOf(csv.days).filter(d=>d.day).map(d=>({id:+d.day,date:d.date,wd:d.weekday,title:d.title,stay:d.stay,rows:[],variants:{},plan:null}));
+  const byId=Object.fromEntries(days.map(d=>[d.id,d]));
+  let lastR=1;for(const r of rowsOf(csv.itinerary)){if(r._r)lastR=Math.max(lastR,+r._r);const d=byId[+r.day];if(!d)continue;const v=(r.variant||'').toUpperCase();const type=(r.type||'').toLowerCase();
+    if(type==='variant'){d.variants[v]={label:r.title||v,sub:r.note||''};continue;}
+    if(v&&!d.variants[v])d.variants[v]={label:v,sub:''};
+    if(type==='stop')d.rows.push({t:'stop',variant:v,p:r.place,time:r.time,title:r.title||(places[r.place]?places[r.place].n:r.place),note:r.note,warn:r.warn,optional:yes(r.optional),raw:r});
+    else if(type==='leg'){const has=k=>places[k]&&places[k].ll;
+      d.rows.push({t:'leg',variant:v,mode:MODE[r.mode]?r.mode:'walk',from:has(r.from)?r.from:null,to:has(r.to)?r.to:null,
+        from_n:places[r.from]?places[r.from].n:r.from,to_n:places[r.to]?places[r.to].n:r.to,line:r.line||MODE[r.mode]||'',dep:r.dep,arr:r.arr,dur:r.dur||'',alt:r.alt,note:r.note,warn:r.warn,optional:yes(r.optional),est:yes(r.est),raw:r});}
+  }
+  for(const d of days){const ks=Object.keys(d.variants);if(ks.length)d.plan=ks.some(k=>k==='S'||k==='R')?'SR':'AB';}
+  days.sort((a,b)=>a.id-b.id);
+  if(!days.length||!days.some(d=>d.rows.length))throw new Error('試算表沒有可用的行程列');
+  return{places,days,lastR};}
+async function getText(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}
+async function loadTrip(){
+  const tries=[];EDITABLE=false;
+  if(SHEET.script)tries.push(['Google 試算表（可在網站編輯）',async()=>{const r=await fetch(SHEET.script+(SHEET.script.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(!j.ok)throw new Error(j.error||'讀取失敗');EDITABLE=!!j.editable;return j.data;}]);
+  if(SHEET.pubId&&SHEET.gid.places&&SHEET.gid.days&&SHEET.gid.itinerary){
+    const u=g=>'https://docs.google.com/spreadsheets/d/e/'+SHEET.pubId+'/pub?gid='+g+'&single=true&output=csv&t='+Date.now();
+    tries.push(['Google 試算表',async()=>({places:await getText(u(SHEET.gid.places)),days:await getText(u(SHEET.gid.days)),itinerary:await getText(u(SHEET.gid.itinerary))})]);}
+  tries.push(['repo 備份（data/*.csv）',async()=>({places:await getText('data/places.csv'),days:await getText('data/days.csv'),itinerary:await getText('data/itinerary.csv')})]);
+  tries.push(['頁面內建備份',async()=>FALLBACK]);
+  const errs=[];
+  for(const [name,fn] of tries){try{const t=buildTrip(await fn());PLACES=t.places;DAYS=t.days;LAST_R=t.lastR;SOURCE=name;if(!name.startsWith('Google 試算表（可'))EDITABLE=false;return errs;}catch(e){errs.push(name+'：'+e.message);EDITABLE=false;}}
+  return errs;}
 
 /* ---------- day strip ---------- */
-$('days').innerHTML=DAYS.map(d=>'<button type="button" data-day="'+d.id+'" aria-label="第 '+d.id+' 天 '+d.date+'"><b>'+d.id+'</b><small class="num">'+d.date+'</small></button>').join('');
+function renderDays(){if(!DAYS.some(d=>d.id===state.day))state.day=DAYS[0].id;$('days').innerHTML=DAYS.map(d=>'<button type="button" data-day="'+d.id+'" aria-label="第 '+d.id+' 天 '+d.date+'"><b>'+d.id+'</b><small class="num">'+d.date+'</small></button>').join('');}
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.day=+b.dataset.day;state.sel=null;save();try{history.replaceState(null,'','#day'+state.day);}catch(e){}render(true);});
 $('legend').innerHTML=Object.keys(MODE).map(m=>'<li>'+ico(m)+MODE[m]+'</li>').join('');
 
@@ -484,29 +357,30 @@ function renderPanel(){
   for(const b of $('days').children)b.setAttribute('aria-current',String(+b.dataset.day===d.id));
   $('dayTitle').textContent=d.title;
   $('dayDate').textContent='Day '+d.id+'　'+d.date+'（'+d.wd+'）';
-  $('dayStay').textContent=d.base?'今晚住'+({高山:'高山櫻庵',金澤:'金澤日航酒店',名古屋:'名鐵 Inn 名古屋金山別館'}[d.base]):'回到台灣';
+  $('dayStay').textContent=d.stay?'今晚住'+(PLACES[d.stay]?PLACES[d.stay].n:d.stay):(d.id===DAYS[DAYS.length-1].id?'回到台灣':'');
   // variants
   let vb='';
   if(d.plan==='AB'){
     vb='<div class="seg" role="group" aria-label="Day 2–3 天氣方案"><button type="button" data-ab="A" aria-pressed="'+(state.ab==='A')+'">A 晴天首選</button><button type="button" data-ab="B" aria-pressed="'+(state.ab==='B')+'">B 陰雪備案</button></div>';
-    if(state.ab==='B'&&d.variants.B1)vb+='<div class="seg sub" role="group" aria-label="方案 B 慢遊二選一"><button type="button" data-b="B1" aria-pressed="'+(state.b==='B1')+'">B1 平湯泡湯</button><button type="button" data-b="B2" aria-pressed="'+(state.b==='B2')+'">B2 高山古蹟</button></div>';
-    vb+='<p class="varnote">'+esc(variantOf(d).sub)+'。出發前 2–3 天看日本氣象廳預報決定，Day 2 和 Day 3 同一套。</p>';
+    if(state.ab==='B'&&!d.variants.B&&d.variants.B1)vb+='<div class="seg sub" role="group" aria-label="方案 B 慢遊二選一"><button type="button" data-b="B1" aria-pressed="'+(state.b==='B1')+'">'+esc(d.variants.B1.label)+'</button>'+(d.variants.B2?'<button type="button" data-b="B2" aria-pressed="'+(state.b==='B2')+'">'+esc(d.variants.B2.label)+'</button>':'')+'</div>';
+    vb+='<p class="varnote">'+esc(variantOf(d).sub)+(variantOf(d).sub?'。':'')+'出發前 2–3 天看日本氣象廳預報決定，A／B 在每一天同步。</p>';
   }else if(d.plan==='SR'){
-    vb='<div class="seg" role="group" aria-label="Day 5 天氣方案"><button type="button" data-sr="S" aria-pressed="'+(state.sr==='S')+'">晴天 雨晴海岸</button><button type="button" data-sr="R" aria-pressed="'+(state.sr==='R')+'">雨雪 富山市區</button></div><p class="varnote">早上看天氣二選一，兩條都能用 JR 周遊券。</p>';
+    vb='<div class="seg" role="group" aria-label="Day 5 天氣方案"><button type="button" data-sr="S" aria-pressed="'+(codeOf(d)==='S')+'">'+esc((d.variants.S||{label:'S'}).label)+'</button><button type="button" data-sr="R" aria-pressed="'+(codeOf(d)==='R')+'">'+esc((d.variants.R||{label:'R'}).label)+'</button></div><p class="varnote">'+esc(variantOf(d).sub)+'</p>';
   }
   $('variantBox').innerHTML=vb;
   const items=itemsOf(d);let n=0;
-  $('tl').innerHTML=items.map((it,i)=>{
+  const ed=state.edit,edb=i=>ed?'<button type="button" class="ed" data-act="edit" data-i="'+i+'" aria-label="編輯這一項">✎</button>':'',ins=i=>ed?'<li class="ins"><button type="button" data-act="add" data-i="'+i+'">＋ 在這裡加一項</button></li>':'';
+  $('tl').innerHTML=(ed?'<li class="edhint" style="padding-left:12px">編輯模式：按 ✎ 修改，按 ＋ 新增；在地圖上長按可以直接在那裡加一站。</li>'+ins(-1):'')+items.map((it,i)=>{
     if(it.t==='stop'){n++;it._n=n;
-      return '<li class="stop" data-i="'+i+'"'+(state.sel===i?' aria-current="true"':'')+'><span class="pin" aria-hidden="true">'+n+'</span><button type="button"><span class="time num">'+esc(it.time)+(it.optional?'<span class="tag">選配</span>':'')+'</span><span class="title">'+esc(it.title)+'</span>'+(it.note?'<span class="note">'+esc(it.note)+'</span>':'')+(it.warn?'<span class="warn">'+esc(it.warn)+'</span>':'')+'</button></li>';}
-    const from=it.from?PLACES[it.from].n:it.from_n,to=it.to?PLACES[it.to].n:it.to_n;
+      return '<li class="stop" data-i="'+i+'"'+(state.sel===i?' aria-current="true"':'')+'><span class="pin" aria-hidden="true">'+n+'</span><button type="button"><span class="time num">'+esc(it.time)+(it.optional?'<span class="tag">選配</span>':'')+'</span><span class="title">'+esc(it.title)+'</span>'+(it.note?'<span class="note">'+esc(it.note)+'</span>':'')+(it.warn?'<span class="warn">'+esc(it.warn)+'</span>':'')+'</button>'+edb(i)+'</li>'+ins(i);}
+    const from=it.from_n||'',to=it.to_n||'';
     const when=(it.dep?'<span class="num">'+esc(it.dep)+(it.arr?' → '+esc(it.arr):' 出發')+'</span>　':'')+'<span class="dur">'+esc(it.dur)+'</span>'+(it.est?'<span class="est">估</span>':'');
-    return '<li class="leg '+it.mode+'" style="--c:'+COLOR[it.mode]+'" data-i="'+i+'"'+(state.sel===i?' aria-current="true"':'')+'><button type="button">'+ico(it.mode)+'<span><span class="what">'+esc(it.line)+(it.optional?'<span class="tag">選配</span>':'')+'</span><span class="when">'+when+'</span><span class="alt">'+esc(from)+' 到 '+esc(to)+(it.alt?'；'+esc(it.alt):'')+(it.note?'；'+esc(it.note):'')+'</span>'+(it.warn?'<span class="warn">'+esc(it.warn)+'</span>':'')+'</span></button></li>';
+    return '<li class="leg '+it.mode+'" style="--c:'+COLOR[it.mode]+'" data-i="'+i+'"'+(state.sel===i?' aria-current="true"':'')+'><button type="button">'+ico(it.mode)+'<span><span class="what">'+esc(it.line)+(it.optional?'<span class="tag">選配</span>':'')+'</span><span class="when">'+when+'</span><span class="alt">'+esc(from)+' 到 '+esc(to)+(it.alt?'；'+esc(it.alt):'')+(it.note?'；'+esc(it.note):'')+'</span>'+(it.warn?'<span class="warn">'+esc(it.warn)+'</span>':'')+'</span></button>'+edb(i)+'</li>'+ins(i);
   }).join('');
 }
 $('variantBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ab)state.ab=b.dataset.ab;if(b.dataset.b)state.b=b.dataset.b;if(b.dataset.sr)state.sr=b.dataset.sr;state.sel=null;save();render(true);});
-$('tl').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(!li)return;select(+li.dataset.i,false);});
+$('tl').addEventListener('click',e=>{const act=e.target.closest('[data-act]');if(act){e.stopPropagation();openEditor(act.dataset.act,+act.dataset.i);return;}const li=e.target.closest('li[data-i]');if(!li)return;if(mobile()&&sheet==='full')setSheet('half');select(+li.dataset.i,false);});
 
 /* ---------- map ---------- */
 const DEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
@@ -550,15 +424,16 @@ map.on('load',()=>{
   map.addLayer({id:'legs-casing',type:'line',source:'legs',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],6,5,14,9],'line-opacity':['case',['get','dim'],.35,.9]}});
   map.addLayer({id:'legs',type:'line',source:'legs',filter:['!=',['get','mode'],'walk'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':['interpolate',['linear'],['zoom'],6,3,14,5.5],'line-opacity':['case',['get','dim'],.3,1]}});
   map.addLayer({id:'legs-walk',type:'line',source:'legs',filter:['==',['get','mode'],'walk'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':['interpolate',['linear'],['zoom'],6,2.5,14,4.5],'line-dasharray':[.2,1.8],'line-opacity':['case',['get','dim'],.3,1]}});
-  ready=true;render(true);
+  document.querySelectorAll('.maplibregl-compact-show').forEach(e=>e.classList.remove('maplibregl-compact-show'));
+  ready=true;if(dataReady)render(true);
 });
 map.on('zoom',()=>{document.body.classList.toggle('show-labels',map.getZoom()>=12.5);});
 map.on('move',placePills);
 
 let markers=[],pills=[];
-const ll=k=>{const p=PLACES[k];return[p.ll[1],p.ll[0]];};
+const ll=k=>{const p=PLACES[k];return p&&p.ll?[p.ll[1],p.ll[0]]:null;};
 function drawMap(fly){
-  if(!ready)return;
+  if(!ready||!dataReady)return;
   const d=DAYS.find(x=>x.id===state.day),items=itemsOf(d);
   markers.forEach(m=>m.remove());pills.forEach(p=>p.m.remove());markers=[];pills=[];
   const feats=[];
@@ -574,7 +449,7 @@ function drawMap(fly){
   map.getSource('legs').setData({type:'FeatureCollection',features:feats});
   // one marker per place, numbered by first visit
   const seen=new Map();
-  items.forEach((it,i)=>{if(it.t!=='stop')return;if(!seen.has(it.p))seen.set(it.p,{i,nums:[]});seen.get(it.p).nums.push(it._n);});
+  items.forEach((it,i)=>{if(it.t!=='stop'||!ll(it.p))return;if(!seen.has(it.p))seen.set(it.p,{i,nums:[]});seen.get(it.p).nums.push(it._n);});
   for(const [p,o] of seen){
     const el=document.createElement('button');el.type='button';el.className='mk'+(state.sel!=null&&items[state.sel]&&items[state.sel].p===p?' on':'');
     el.innerHTML=o.nums[0]+'<span class="lbl">'+esc(PLACES[p].n)+(o.nums.length>1?'　'+o.nums.join('、'):'')+'</span>';
@@ -588,13 +463,13 @@ function drawMap(fly){
 function placePills(){
   for(const p of pills){const A=map.project(p.a),B=map.project(p.b);p.el.classList.toggle('off',Math.hypot(A.x-B.x,A.y-B.y)<90&&state.sel!==p.i);}
 }
-function pad(){return mobile()?{top:60,bottom:40,left:30,right:30}:{top:80,bottom:80,left:Math.min(innerWidth*.45,(+getComputedStyle(document.documentElement).getPropertyValue('--panel-w').replace('px','')||440)+60),right:80};}
+function pad(){return mobile()?{top:70,bottom:Math.min(sheetH(),innerHeight*.6)+24,left:30,right:30}:{top:80,bottom:80,left:Math.min(innerWidth*.45,(+getComputedStyle(document.documentElement).getPropertyValue('--panel-w').replace('px','')||440)+60),right:80};}
 function overview(d,items){
-  const pts=[];items.forEach(it=>{if(it.t==='stop')pts.push(ll(it.p));else{if(it.from)pts.push(ll(it.from));if(it.to)pts.push(ll(it.to));}});
+  const pts=[];items.forEach(it=>{if(it.t==='stop'){if(ll(it.p))pts.push(ll(it.p));}else{if(it.from)pts.push(ll(it.from));if(it.to)pts.push(ll(it.to));}});
   if(!pts.length)return;
   const b=pts.reduce((bb,p)=>bb.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
-  const cam=map.cameraForBounds(b,{padding:pad(),bearing:-12,maxZoom:15});
-  map.flyTo({...cam,pitch:42,bearing:-12,duration:reduce?0:1600,essential:true});
+  if(mobile()){map.fitBounds(b,{padding:pad(),pitch:0,bearing:0,maxZoom:15,duration:reduce?0:1200});}
+  else{const cam=map.cameraForBounds(b,{padding:pad(),bearing:-12,maxZoom:15});map.flyTo({...cam,pitch:42,bearing:-12,duration:reduce?0:1600,essential:true});}
   setModel(null);
 }
 function select(i,fromMap){
@@ -602,7 +477,7 @@ function select(i,fromMap){
   state.sel=state.sel===i&&!fromMap?null:i;
   renderPanel();drawMap(false);
   if(state.sel==null){overview(d,items);return;}
-  if(it.t==='stop'){
+  if(it.t==='stop'&&ll(it.p)){
     map.flyTo({center:ll(it.p),zoom:16.4,pitch:62,bearing:map.getBearing()-25,padding:pad(),duration:reduce?0:2200,essential:true});
     setModel(it.p);
   }else if(it.from&&it.to){
@@ -620,8 +495,153 @@ $('rotL').onclick=()=>map.easeTo({bearing:map.getBearing()-45,duration:reduce?0:
 $('rotR').onclick=()=>map.easeTo({bearing:map.getBearing()+45,duration:reduce?0:900});
 $('overview').onclick=()=>{state.sel=null;renderPanel();drawMap(true);};
 
+
+/* ---------- mobile bottom sheet: only the handle area resizes it ---------- */
+const SNAP={peek:()=>$('grabzone').offsetHeight+6,half:()=>Math.round(innerHeight*.52),full:()=>innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-top)'))||0)};
+let sheet='half';
+function sheetH(){return mobile()?$('panel').getBoundingClientRect().height:0;}
+function setSheet(name,h){
+  sheet=name;const px=h!=null?h:SNAP[name]();
+  document.documentElement.style.setProperty('--sheet-h',px+'px');
+  $('panel').classList.toggle('full',name==='full');document.body.classList.toggle('sheet-full',name==='full');
+  $('grab').setAttribute('aria-expanded',String(name==='full'));
+  $('grab').setAttribute('aria-label',name==='full'?'收合行程列表':'展開行程列表');
+}
+(function(){
+  const zone=$('grabzone');let y0=0,h0=0,t0=0,moved=false,id=null;
+  zone.addEventListener('pointerdown',e=>{if(!mobile()||e.button>0)return;if(e.target.closest('.days,.edbtn'))return;
+    id=e.pointerId;y0=e.clientY;h0=$('panel').getBoundingClientRect().height;t0=performance.now();moved=false;zone.setPointerCapture(id);$('panel').classList.add('dragging');});
+  zone.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dy=e.clientY-y0;if(Math.abs(dy)>5)moved=true;
+    const h=Math.max(SNAP.peek(),Math.min(SNAP.full(),h0-dy));document.documentElement.style.setProperty('--sheet-h',h+'px');});
+  const end=e=>{if(e.pointerId!==id)return;id=null;$('panel').classList.remove('dragging');
+    if(!moved){if(e.target.closest('.grab,.head'))setSheet(sheet==='full'?'half':sheet==='half'?'full':'half');else setSheet(sheet);return;}
+    const h=$('panel').getBoundingClientRect().height,v=(e.clientY-y0)/Math.max(1,performance.now()-t0);// px/ms, + = down
+    const order=['peek','half','full'];let best=order.reduce((a,b)=>Math.abs(SNAP[b]()-h)<Math.abs(SNAP[a]()-h)?b:a);
+    if(Math.abs(v)>.5){const i=order.indexOf(sheet);best=v<0?order[Math.min(2,i+1)]:order[Math.max(0,i-1)];}
+    setSheet(best);};
+  zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);
+  $('grab').addEventListener('keydown',e=>{if(!mobile())return;if(e.key==='ArrowUp'){e.preventDefault();setSheet(sheet==='peek'?'half':'full');}if(e.key==='ArrowDown'){e.preventDefault();setSheet(sheet==='full'?'half':'peek');}});
+  $('grab').addEventListener('click',e=>{if(e.detail===0&&mobile())setSheet(sheet==='full'?'half':'full');});
+  let w=innerWidth;addEventListener('resize',()=>{if(mobile())setSheet(sheet);else document.documentElement.style.removeProperty('--sheet-h');});
+  if(mobile())setSheet('half');
+})();
+
+/* ---------- 網站內編輯：寫回 Google 試算表（需要 SHEET.script） ---------- */
+let PW='';try{PW=localStorage.getItem('trip27pw')||'';}catch(e){}
+function toast(msg,bad){const el=$('toast');el.textContent=msg;el.classList.toggle('bad',!!bad);el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,bad?6000:2600);}
+async function post(body){
+  const r=await fetch(SHEET.script,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pw:PW})});
+  if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+  if(!j.ok){if(j.code==='pw'){PW='';try{localStorage.removeItem('trip27pw');}catch(e){}}const err=new Error(j.error||'儲存失敗');err.code=j.code;throw err;}
+  return j;}
+function askPassword(){return new Promise(res=>{const d=$('pwdlg');$('pwerr').textContent='';$('pwin').value='';d.showModal();
+  $('pwcancel').onclick=()=>{d.close();res(false);};
+  $('pwform').onsubmit=async e=>{e.preventDefault();PW=$('pwin').value;try{await post({action:'check'});try{localStorage.setItem('trip27pw',PW);}catch(e){}d.close();res(true);}catch(err){$('pwerr').textContent=err.message;}};});}
+function refreshEditButton(){$('edbtn').hidden=!(SHEET.script&&EDITABLE);if($('edbtn').hidden&&state.edit){state.edit=false;document.body.classList.remove('editing');}}
+$('edbtn').onclick=async()=>{
+  if(!state.edit&&!PW&&!(await askPassword()))return;
+  state.edit=!state.edit;$('edbtn').setAttribute('aria-pressed',String(state.edit));$('edbtn').textContent=state.edit?'完成':'✎ 編輯';
+  document.body.classList.toggle('editing',state.edit);if(state.edit&&mobile()&&sheet==='peek')setSheet('half');renderPanel();};
+async function reloadTrip(){const keep={day:state.day};await loadTrip();state.day=keep.day;renderDays();renderPanel();drawMap(false);
+  $('source').textContent='行程資料：'+SOURCE;}
+
+/* map picking */
+let pickResolve=null,pressT=null,pressPt=null;
+function pickOnMap(){return new Promise(res=>{pickResolve=res;$('pickbar').hidden=false;document.body.classList.add('picking');if(mobile()&&sheet!=='peek')setSheet('peek');});}
+function endPick(v){if(!pickResolve)return;const r=pickResolve;pickResolve=null;$('pickbar').hidden=true;document.body.classList.remove('picking');r(v);}
+$('pickCancel').onclick=()=>endPick(null);
+map.on('click',e=>{if(pickResolve)endPick([+e.lngLat.lat.toFixed(5),+e.lngLat.lng.toFixed(5)]);});
+const longPress=ll=>{if(!state.edit||pickResolve)return;const items=itemsOf(DAYS.find(x=>x.id===state.day));
+  openEditor('add',state.sel!=null?state.sel:items.length-1,[+ll.lat.toFixed(5),+ll.lng.toFixed(5)]);};
+map.on('contextmenu',e=>longPress(e.lngLat));
+map.on('touchstart',e=>{if(!state.edit||e.points.length>1)return;pressPt=e.point;const ll=e.lngLat;clearTimeout(pressT);pressT=setTimeout(()=>{pressT=null;longPress(ll);},600);});
+map.on('touchmove',e=>{if(pressT&&pressPt&&Math.hypot(e.point.x-pressPt.x,e.point.y-pressPt.y)>8){clearTimeout(pressT);pressT=null;}});
+map.on('touchend',()=>{clearTimeout(pressT);pressT=null;});
+
+/* editor dialog */
+const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
+function placeOptions(cur,day){const ids=Object.keys(PLACES);const today=new Set(itemsOf(day).flatMap(it=>[it.p,it.from,it.to]).filter(Boolean));
+  ids.sort((a,b)=>(today.has(b)-today.has(a))||PLACES[a].n.localeCompare(PLACES[b].n,'zh-Hant'));
+  return opt('','（請選擇）',!cur)+ids.map(id=>opt(id,PLACES[id].n,id===cur)).join('')+opt('__new','＋ 新地點（搜尋或在地圖上點）',cur==='__new');}
+function openEditor(act,i,presetLL){
+  const d=DAYS.find(x=>x.id===state.day),items=itemsOf(d),it=act==='edit'?items[i]:null;
+  const kind=it?it.t:(presetLL?'stop':'stop');
+  const ref=act==='add'?(i>=0?items[i]:items[0]):it;
+  const f=$('edform');let newLL=presetLL||null;
+  const draw=k=>{
+    const v=it&&it.t===k?it:{};const r=v.raw||{};
+    f.innerHTML='<h3>'+(it?'修改':'新增')+'：Day '+d.id+'</h3>'+
+      (it?'':'<div class="seg" role="group" aria-label="類型"><button type="button" data-k="stop" aria-pressed="'+(k==='stop')+'">停留點</button><button type="button" data-k="leg" aria-pressed="'+(k==='leg')+'">交通</button></div>')+
+      (k==='stop'?
+        '<label>地點<select name="place">'+placeOptions(newLL?'__new':(r.place||''),d)+'</select></label>'+
+        '<div id="newplace"'+(newLL?'':' hidden')+'><label>新地點名稱<input name="pname" placeholder="例如：飛驒牛握壽司店、兼六園"></label><div class="georow"><button type="button" class="btn primary" id="geo">🔍 用 Google 找位置</button><button type="button" class="btn" id="repick">📍 在地圖上點</button></div><ul class="geores" id="georesults" hidden></ul><p class="picked" id="pickedll">'+(newLL?'位置：'+newLL.join(', '):'找不到時，按「在地圖上點」選大概的位置就可以。')+'</p></div>'+
+        '<div class="two"><label>時間<input name="time" value="'+esc(r.time||'')+'" placeholder="例如 10:00–12:00"></label><label>標題（可空白）<input name="title" value="'+esc(r.title||'')+'"></label></div>'+
+        '<label>說明<textarea name="note">'+esc(r.note||'')+'</textarea></label>'
+      :
+        '<label>交通方式<select name="mode">'+Object.keys(MODE).map(m=>opt(m,MODE[m],m===(r.mode||'walk'))).join('')+'</select></label>'+
+        '<div class="two"><label>從<select name="from">'+placeOptions(r.from||'',d).replace(/<option value="__new"[^>]*>[^<]*<\/option>/,'')+'</select></label><label>到<select name="to">'+placeOptions(r.to||'',d).replace(/<option value="__new"[^>]*>[^<]*<\/option>/,'')+'</select></label></div>'+
+        '<label>班次或路線<input name="line" value="'+esc(r.line||'')+'" placeholder="例如：JR 特急飛驒 11 號"></label>'+
+        '<div class="two"><label>出發<input name="dep" value="'+esc(r.dep||'')+'" placeholder="12:48" inputmode="numeric"></label><label>抵達<input name="arr" value="'+esc(r.arr||'')+'" placeholder="15:12" inputmode="numeric"></label></div>'+
+        '<div class="two"><label>車程<input name="dur" value="'+esc(r.dur||'')+'" placeholder="約 2 小時 25 分"></label><label>替代班次<input name="alt" value="'+esc(r.alt||'')+'"></label></div>'+
+        '<label>說明<textarea name="note">'+esc(r.note||'')+'</textarea></label>')+
+      '<label class="check"><input type="checkbox" name="optional"'+(yes(r.optional)?' checked':'')+'>選配（可去可不去）</label>'+
+      '<div class="row">'+(it?'<button type="button" class="btn danger" id="del">刪除這一項</button>':'')+'<div class="right"><button type="button" class="btn" id="cancel">取消</button><button class="btn primary" id="saveb">儲存</button></div></div>';
+    f.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{draw(b.dataset.k);});
+    const ps=f.querySelector('select[name=place]');
+    const setLL=(ll,label)=>{newLL=ll;$('pickedll').textContent='位置：'+ll.join(', ')+(label?'（'+label+'）':'');};
+    const pick=async()=>{$('editor').close();const ll=await pickOnMap();$('editor').showModal();if(ll){ps.value='__new';$('newplace').hidden=false;$('georesults').hidden=true;setLL(ll,'地圖上點選');}};
+    if(ps)ps.onchange=()=>{if(ps.value==='__new'){$('newplace').hidden=false;f.querySelector('[name=pname]').focus();}else $('newplace').hidden=true;};
+    const rp=f.querySelector('#repick');if(rp)rp.onclick=pick;
+    const gb=f.querySelector('#geo');if(gb)gb.onclick=async()=>{const q=f.querySelector('[name=pname]').value.trim();const ul=$('georesults');
+      if(!q){toast('先輸入地點名稱或地址',true);return;}
+      gb.disabled=true;gb.textContent='搜尋中…';
+      try{const j=await post({action:'geocode',q});const rs=j.results||[];
+        ul.innerHTML=rs.length?rs.map((x,k)=>'<li><button type="button" data-g="'+k+'">'+esc(x.address)+(x.approx?' <small>（大概位置）</small>':'')+'</button></li>').join(''):'<li class="none">Google 找不到「'+esc(q)+'」，試試加上城市名或地址，或按「在地圖上點」。</li>';
+        ul.hidden=false;
+        ul.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const x=rs[+b.dataset.g];setLL([x.lat,x.lng],x.address);ul.querySelectorAll('[data-g]').forEach(o=>o.classList.toggle('on',o===b));map.flyTo({center:[x.lng,x.lat],zoom:15});});
+        if(rs.length===1)ul.querySelector('[data-g]').click();}
+      catch(err){toast(err.message,true);}
+      finally{gb.disabled=false;gb.textContent='🔍 用 Google 找位置';}};
+    const pn=f.querySelector('[name=pname]');if(pn)pn.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();gb.click();}};
+    f.querySelector('#cancel').onclick=()=>$('editor').close();
+    const del=f.querySelector('#del');if(del)del.onclick=async()=>{if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='確定刪除';return;}
+      await run(()=>post({action:'delete',sheet:'itinerary',r:+it.raw._r,expect:keyOf(it.raw)}),'已刪除');};
+    f.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(f));const kk=f.querySelector('[name=mode]')?'leg':'stop';
+      const vals={day:String(d.id),variant:it?(it.raw.variant||''):(ref&&ref.raw?ref.raw.variant||'':''),type:kk,optional:fd.optional?'Y':''};
+      if(kk==='stop'){Object.assign(vals,{time:fd.time||'',title:fd.title||'',note:fd.note||''});
+        if(fd.place==='__new'){if(!newLL||!fd.pname){toast(!fd.pname?'請輸入新地點名稱':'請先用 Google 找位置，或在地圖上點一個位置',true);return;}
+          const id='p'+Date.now().toString(36);
+          await run(async()=>{await post({action:'append',sheet:'places',values:{id,name:fd.pname,lat:String(newLL[0]),lng:String(newLL[1]),approx:''}});vals.place=id;await write(vals);},it?'已儲存':'已新增');return;}
+        if(!fd.place){toast('請選擇地點',true);return;}vals.place=fd.place;}
+      else{Object.assign(vals,{mode:fd.mode,from:fd.from,to:fd.to,line:fd.line||'',dep:fd.dep||'',arr:fd.arr||'',dur:fd.dur||'',alt:fd.alt||'',note:fd.note||''});
+        if(!fd.from||!fd.to){toast('請選擇起點和終點',true);return;}
+        if(it&&it.raw.est&&(fd.dur!==(it.raw.dur||'')))vals.est='';}
+      await run(()=>write(vals),it?'已儲存':'已新增');};
+  };
+  const write=vals=>{
+    if(it)return post({action:'update',sheet:'itinerary',r:+it.raw._r,expect:keyOf(it.raw),values:vals});
+    if(i>=0&&items[i]&&items[i].raw)return post({action:'insert',sheet:'itinerary',after:+items[i].raw._r,expect:keyOf(items[i].raw),values:{warn:'',est:'',...vals}});
+    if(items[0]&&items[0].raw)return post({action:'insert',sheet:'itinerary',after:+items[0].raw._r-1,values:{warn:'',est:'',...vals}});
+    return post({action:'append',sheet:'itinerary',values:{warn:'',est:'',...vals}});};
+  draw(it?it.t:kind);
+  $('editor').showModal();
+}
+const keyOf=r=>{const o={};for(const k of['day','type','time','place','title','mode','from','to','line'])if(k in r)o[k]=r[k];return o;};
+async function run(fn,ok){const b=$('saveb');if(b){b.disabled=true;b.textContent='儲存中…';}
+  try{await fn();$('editor').close();toast(ok+'，試算表已更新');await reloadTrip();}
+  catch(err){toast(err.message+(err.code==='conflict'?'':''),true);if(err.code==='pw'){$('editor').close();state.edit=false;document.body.classList.remove('editing');$('edbtn').setAttribute('aria-pressed','false');$('edbtn').textContent='✎ 編輯';renderPanel();}
+    if(err.code==='conflict'){$('editor').close();await reloadTrip();}}
+  finally{if(b){b.disabled=false;b.textContent='儲存';}}}
+
 function render(fly){renderPanel();drawMap(fly);if(fly)$('scroll').scrollTop=0;}
-renderPanel();
+let dataReady=false;
+loadTrip().then(errs=>{
+  if(!DAYS.length){$('dayTitle').textContent='讀不到行程資料';$('dayStay').textContent=errs.join('；');return;}
+  dataReady=true;renderDays();refreshEditButton();
+  $('source').textContent='行程資料：'+SOURCE+(errs.length?'（'+errs[0]+'，已改用備份）':'');
+  $('source').classList.toggle('bad',errs.length>0);
+  render(ready);if(!ready)renderPanel();
+});
 </script>
 </body>
 </html>

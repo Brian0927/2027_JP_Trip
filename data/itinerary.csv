@@ -1,0 +1,158 @@
+day,variant,type,time,place,title,note,warn,optional,mode,from,to,line,dep,arr,dur,alt,est
+1,,leg,,,,,,,flight,台北桃園 TPE,ngo,中華航空 CI154,07:40,11:10,約 2 小時 30 分,,
+1,,stop,11:10,ngo,抵達中部國際機場,入境領行李後，步行到交通廣場搭名鐵。,,,,,,,,,,,
+1,,leg,,,,,,,rail,ngo,meitetsu_nagoya,名鐵 μ-SKY（全車指定席）,12:17,12:45,約 28 分,,
+1,,stop,12:45,jr_nagoya,,兌換「JR 高山、北陸地區周遊券」與車票。,名鐵 12:45 到站、飛驒 11 號 12:48 發車，只有 3 分鐘要換站又要兌換周遊券，實際上很難趕上。建議直接訂 14:48 飛驒 13 號（17:13 到高山）。,,,,,,,,,,
+1,,leg,,,,,,,rail,jr_nagoya,takayama_st,JR 特急飛驒 11 號,12:48,15:12,約 2 小時 25 分,或 14:48 飛驒 13 號，17:13 到,
+1,,leg,,,,,,,walk,takayama_st,ouan,步行,,,5 分,,
+1,,stop,15:30,ouan,高山櫻庵 入住,和洋室四人房，有頂樓天然溫泉、免費貸切風呂與宵夜拉麵。,,,,,,,,,,,
+1,,leg,,,,,,,walk,ouan,sanmachi,步行,,,約 12 分,,Y
+1,,stop,15:30–18:00,sanmachi,高山老街散步,飛驒牛握壽司、飛驒牛可樂餅、牛奶布丁、清酒試飲。,,,,,,,,,,,
+1,,leg,,,,,,,walk,sanmachi,maruaki,步行,,,約 8 分,,Y
+1,,stop,18:30,maruaki,飛驒牛燒肉晚餐,丸明飛驒高山店：1 個月前預約，或 17:15 前現場抽號碼牌。,,,,,,,,,,,
+1,,leg,,,,,,,walk,maruaki,ouan,步行,,,約 10 分,,Y
+1,,stop,–22:00,ouan,回飯店泡湯,頂樓溫泉、貸切風呂、宵夜拉麵。,,,,,,,,,,,
+2,A,variant,,,A 晴天首選,輕裝往返白川鄉,,,,,,,,,,,
+2,A,stop,07:30,ouan,大行李留在飯店,輕裝出發，4 件冬季大行李不用跟著去合掌村。,,,,,,,,,,,
+2,A,leg,,,,,,,walk,ouan,nohi_bc,步行,,,約 3 分,,Y
+2,A,leg,,,,,,,bus,nohi_bc,shirakawa_bt,濃飛巴士（預約制）,07:50,08:40,50 分,或 08:50 自由席,
+2,A,stop,08:40,shirakawa_bt,抵達白川鄉,,,,,,,,,,,,
+2,A,leg,,,,,,,bus,shirakawa_bt,shiroyama,展望台接駁車,,,約 10 分,,Y
+2,A,stop,上午,shiroyama,,俯瞰合掌村雪景，拍全家福。,,,,,,,,,,,
+2,A,leg,,,,,,,walk,shiroyama,wada,步行下山,,,約 20 分,,Y
+2,A,stop,中午,wada,,合掌村最大的合掌造民家之一。,,,,,,,,,,,
+2,A,leg,,,,,,,walk,wada,myozenji,步行,,,約 6 分,,Y
+2,A,stop,–14:00,myozenji,明善寺與三小屋,三小屋打卡點，午餐在合掌造咖啡廳。,,,,,,,,,,,
+2,A,leg,,,,,,,walk,myozenji,shirakawa_bt,步行,,,約 8 分,,Y
+2,A,leg,,,,,,,bus,shirakawa_bt,nohi_bc,濃飛巴士,14:00,14:50,50 分,或 15:15 班,
+2,A,leg,,,,,,,walk,nohi_bc,ouan,步行,,,約 3 分,,Y
+2,A,stop,–17:15,ouan,回飯店泡湯、下午茶,,,,,,,,,,,,
+2,A,leg,,,,,,Y,taxi,ouan,hida_folk,計程車,,,約 10 分,,
+2,A,stop,17:30–19:00,hida_folk,飛驒之里冬季點燈,選配。17:30–20:30 開放，大人 ¥300，合掌造倒映在結冰池面。,,Y,,,,,,,,,
+2,A,leg,,,,,,Y,taxi,hida_folk,ouan,計程車回市區,,,約 10 分,,
+2,A,stop,晚上,ouan,市區晚餐、貸切風呂,,,,,,,,,,,,
+2,B1,variant,,,B1 平湯泡湯,平湯之森泡雪見露天風呂,,,,,,,,,,,
+2,B1,stop,08:00,ouan,飯店早餐,,,,,,,,,,,,
+2,B1,leg,,,,,,,walk,ouan,miyagawa,步行,,,約 10 分,,Y
+2,B1,stop,08:00–09:30,miyagawa,,在地小吃與朝市旁手沖咖啡。,,,,,,,,,,,
+2,B1,leg,,,,,,,walk,miyagawa,nohi_bc,步行,,,約 12 分,,Y
+2,B1,leg,,,,車資自費，周遊券不含,,,bus,nohi_bc,hirayu_mori,濃飛巴士往平湯溫泉,09:45,,約 60 分,,
+2,B1,stop,上午–14:30,hirayu_mori,,白雪森林中 16 座露天溫泉池，大人 ¥700，館內吃飛驒牛定食。,,,,,,,,,,,
+2,B1,leg,,,,,,,bus,hirayu_mori,nohi_bc,濃飛巴士回高山,,,約 60 分,,
+2,B1,leg,,,,,,,walk,nohi_bc,ouan,步行,,,約 3 分,,Y
+2,B1,stop,15:30,ouan,回飯店休息、提早晚餐,,,,,,,,,,,,
+2,B1,leg,,,,,,,bus,ouan,hida_folk,點燈接駁巴士或計程車,17:15,,約 10 分,,
+2,B1,stop,17:30–19:00,hida_folk,飛驒之里冬季點燈,17:30–20:30 開放。,,,,,,,,,,,
+2,B1,leg,,,,,,,taxi,hida_folk,ouan,計程車回飯店,,,約 10 分,,
+2,B1,stop,晚上,ouan,貸切風呂,,,,,,,,,,,,
+2,B2,variant,,,B2 高山古蹟,高山古蹟與昭和懷舊漫步,,,,,,,,,,,
+2,B2,stop,08:00,ouan,飯店早餐,,,,,,,,,,,,
+2,B2,leg,,,,,,,walk,ouan,miyagawa,步行,,,約 10 分,,Y
+2,B2,stop,08:00–09:30,miyagawa,,在地小吃與朝市旁手沖咖啡。,,,,,,,,,,,
+2,B2,leg,,,,,,,walk,miyagawa,jinya,步行,,,約 6 分,,Y
+2,B2,stop,09:45,jinya,,江戶時代官府建築，零額外車資。,,,,,,,,,,,
+2,B2,leg,,,,,,,walk,jinya,higashiyama,步行,,,約 15 分,,Y
+2,B2,stop,上午,higashiyama,,雪中寺廟群。,,,,,,,,,,,
+2,B2,leg,,,,,,,walk,higashiyama,showakan,步行,,,約 12 分,,Y
+2,B2,stop,–14:30,showakan,,拍懷舊照，中午吃高山拉麵。,,,,,,,,,,,
+2,B2,leg,,,,,,,walk,showakan,ouan,步行,,,約 15 分,,Y
+2,B2,stop,15:30,ouan,回飯店休息、提早晚餐,,,,,,,,,,,,
+2,B2,leg,,,,,,,bus,ouan,hida_folk,點燈接駁巴士或計程車,17:15,,約 10 分,,
+2,B2,stop,17:30–19:00,hida_folk,飛驒之里冬季點燈,17:30–20:30 開放。,,,,,,,,,,,
+2,B2,leg,,,,,,,taxi,hida_folk,ouan,計程車回飯店,,,約 10 分,,
+2,B2,stop,晚上,ouan,貸切風呂,,,,,,,,,,,,
+3,A,variant,,,A 晴天首選,高山半日遊，直達金澤,,,,,,,,,,,
+3,A,stop,08:00,ouan,退房、寄放行李,,,,,,,,,,,,
+3,A,leg,,,,,,,walk,ouan,miyagawa,步行,,,約 10 分,,Y
+3,A,stop,08:00–,miyagawa,,烤飛驒牛串、布丁、手沖咖啡。,,,,,,,,,,,
+3,A,leg,,,,,,,walk,miyagawa,jinya,步行,,,約 6 分,,Y
+3,A,stop,–12:15,jinya,高山陣屋與午餐,午餐吃高山中華拉麵或飛驒牛朴葉味噌燒。,,,,,,,,,,,
+3,A,leg,,,,,,,walk,jinya,ouan,步行回飯店領行李,,,約 8 分,,Y
+3,A,leg,,,,,,,walk,ouan,nohi_bc,步行,,,約 3 分,,Y
+3,A,leg,,,,,,,bus,nohi_bc,kanazawa_st,預約制高速巴士，中途免換車,12:50,15:05,約 2 小時 15 分,或 14:50 班,
+3,A,stop,15:05,kanazawa_st,抵達金澤站前西口,,,,,,,,,,,,
+3,B,variant,,,B 陰雪備案,順路白川鄉，再轉金澤,,,,,,,,,,,
+3,B,stop,08:30,ouan,退房,,,,,,,,,,,,
+3,B,leg,,,,,,,walk,ouan,nohi_bc,步行,,,約 3 分,,Y
+3,B,leg,,,,,,,bus,nohi_bc,shirakawa_bt,濃飛巴士（大行李放下層行李艙）,08:50,09:40,50 分,或預約 09:50 班,
+3,B,stop,09:40,shirakawa_bt,白川鄉寄放行李,4 件行李寄放巴士站投幣櫃或人工寄物處。,,,,,,,,,,,
+3,B,leg,,,,,,,walk,shirakawa_bt,ogimachi,步行,,,約 5 分,,Y
+3,B,stop,約 4 小時,ogimachi,逛白川鄉合掌村,和田家、明善寺、三小屋；體力許可可搭接駁車上展望台。,,,,,,,,,,,
+3,B,leg,,,,,,,walk,ogimachi,shirakawa_bt,步行回巴士站領行李,,,約 5 分,,Y
+3,B,leg,,,,,,,bus,shirakawa_bt,kanazawa_st,預約制高速巴士，直達,15:10,16:35,約 1 小時 25 分,或 15:55 班,
+3,B,stop,16:35,kanazawa_st,抵達金澤站前西口,,,,,,,,,,,,
+3,,leg,,,,,,,walk,kanazawa_st,nikko,步行至東口旁,,,約 3 分,,Y
+3,,stop,16:50,nikko,金澤日航酒店 入住,建議保留兩間雙人房（兩套衛浴），免費取消期限前退掉多餘的四人房訂單。,,,,,,,,,,,
+3,,leg,,,,,,,walk,nikko,tsuzumi,步行,,,約 3 分,,Y
+3,,stop,傍晚,tsuzumi,,拍點燈後的鼓門，順逛百番街。,,,,,,,,,,,
+3,,leg,,,,,,,walk,tsuzumi,forus,步行,,,約 3 分,,Y
+3,,stop,–20:30,forus,金澤 Forus 與晚餐,晚餐 Morimori 迴轉壽司（抵達先抽號碼牌）或金澤黑輪（關東煮）。,,,,,,,,,,,
+4,,stop,08:15,nikko,從飯店出發,,,,,,,,,,,,
+4,,leg,,,,,,,walk,nikko,omicho,步行（或巴士 2 站）,,,15 分,,
+4,,stop,08:30–10:30,omicho,近江町市場早午餐,冬季限定松葉蟹、香箱蟹、甜蝦海鮮丼、現烤海鮮串。,,,,,,,,,,,
+4,,leg,,,,,,,bus,omicho,kenrokuen,巴士,,,約 10 分,,
+4,,stop,10:45–12:45,kenrokuen,,冬季限定松樹雪吊與徽軫燈籠；時間夠可順遊對面的金澤城公園。,,,,,,,,,,,
+4,,leg,,,,,,,walk,kenrokuen,museum21,步行,,,約 6 分,,Y
+4,,stop,13:00–14:30,museum21,加賀料理午餐、21 世紀美術館,午餐吃治部煮等加賀鄉土料理，美術館周邊選配。,,,,,,,,,,,
+4,,leg,,,,,,,bus,museum21,higashi_chaya,巴士,,,約 10 分,,
+4,,stop,15:00–17:30,higashi_chaya,,箔一金箔霜淇淋、抹茶和菓子，採買金箔保養品與加賀棒茶。,,,,,,,,,,,
+4,,leg,,,,,,,bus,higashi_chaya,korinbo,巴士,,,約 10 分,,Y
+4,,stop,18:00–20:30,korinbo,香林坊逛街與晚餐,能登牛料理或在地居酒屋；也可回金澤站周邊。,,,,,,,,,,,
+4,,leg,,,,,,,bus,korinbo,nikko,巴士回金澤站,,,約 10 分,,Y
+5,S,variant,,,晴天 雨晴海岸,雨晴海岸看海上立山連峰，兩條都能用 JR 周遊券,,,,,,,,,,,
+5,S,stop,07:30,kanazawa_st,大行李寄放金澤站投幣櫃,,,,,,,,,,,,
+5,S,leg,,,,,,,rail,kanazawa_st,shin_takaoka,北陸新幹線,,,13 分,,
+5,S,leg,,,,,計劃書寫新高岡直接轉冰見線，但冰見線是從 JR 高岡站發車。新高岡要先搭城端線 1 站到高岡，或步行約 20 分。,,rail,shin_takaoka,takaoka_st,JR 城端線 1 站,,,約 3 分,,Y
+5,S,leg,,,,,,,rail,takaoka_st,amaharashi_st,JR 冰見線（約 1 小時 1 班）,,,20 分,,
+5,S,leg,,,,,,,walk,amaharashi_st,yoshitsune,步行,,,5 分,,
+5,S,stop,–11:30,yoshitsune,義經岩與女岩,拍「女岩＋海上立山連峰」。,,,,,,,,,,,
+5,S,leg,,,,,,,walk,yoshitsune,michinoeki,步行,,,約 2 分,,Y
+5,S,stop,11:45–12:30,michinoeki,道之驛 雨晴 午餐,2 樓景觀餐廳吃白蝦漢堡、冰見烏龍麵；或回金澤站百番街買能登牛燒肉便當、螃蟹壽司便當上車吃。,在道之驛吃到 12:30 的話，趕不上金澤 12:48 的劍號，請改搭 13:48 劍號（14:45 白鷺號）。,,,,,,,,,,
+5,S,leg,,,,,,,walk,michinoeki,amaharashi_st,步行,,,約 6 分,,Y
+5,S,leg,,,,,,,rail,amaharashi_st,takaoka_st,JR 冰見線,,,20 分,,
+5,S,leg,,,,,,,rail,takaoka_st,shin_takaoka,JR 城端線 1 站,,,約 3 分,,Y
+5,S,leg,,,,,,,rail,shin_takaoka,kanazawa_st,北陸新幹線,,,13 分,,
+5,S,stop,12:30,kanazawa_st,金澤站領行李,,,,,,,,,,,,
+5,R,variant,,,雨雪 富山市區,富山市區與環水公園，兩條都能用 JR 周遊券,,,,,,,,,,,
+5,R,stop,07:30,kanazawa_st,大行李寄放金澤站投幣櫃,,,,,,,,,,,,
+5,R,leg,,,,,,,rail,kanazawa_st,toyama_st,北陸新幹線,,,20 分,,
+5,R,leg,,,,,,,walk,toyama_st,kansui,步行,,,約 12 分,,Y
+5,R,stop,上午,kansui,,「世界最美星巴克」所在的公園。,,,,,,,,,,,
+5,R,leg,,,,,,,walk,kansui,toyama_st,步行,,,約 12 分,,Y
+5,R,stop,11:45–12:30,toyama_st,富山站午餐,とやマルシェ：白えび亭（白蝦天婦羅丼）、すし玉迴轉壽司或麺家いろは（富山黑拉麵）。,,,,,,,,,,,
+5,R,leg,,,,,,,rail,toyama_st,kanazawa_st,北陸新幹線,,,20 分,,
+5,R,stop,12:30,kanazawa_st,金澤站領行李,,,,,,,,,,,,
+5,,leg,,,,,,,rail,kanazawa_st,tsuruga,北陸新幹線 劍號,12:48,13:30,42 分,或 13:48–14:30,
+5,,leg,,,,周遊券只到米原，米原到名古屋要補票,,,rail,tsuruga,jr_nagoya,JR 特急白鷺號（經米原）,13:45,15:23,1 小時 38 分,或 14:45–16:23,
+5,,leg,,,,,,,rail,jr_nagoya,kanayama_st,轉乘到金山,,,約 5 分,,Y
+5,,leg,,,,,,,walk,kanayama_st,meitetsu_inn,步行,,,約 3 分,,Y
+5,,stop,16:15,meitetsu_inn,名鐵 Inn 名古屋金山別館 入住,高級大床房 × 2 間。,,,,,,,,,,,
+5,,leg,,,,,,,walk,meitetsu_inn,kanayama_st,步行,,,約 3 分,,Y
+5,,leg,,,,,,,subway,kanayama_st,sakae_st,地下鐵名城線,,,7 分,,
+5,,stop,16:30–,sakae_st,榮商圈,百貨、Alpen 名古屋店；下午茶 HARBS 榮本店（水果千層）。,,,,,,,,,,,
+5,,leg,,,,,,,walk,sakae_st,oasis21,步行,,,約 4 分,,Y
+5,,stop,傍晚,oasis21,,,,,,,,,,,,,
+5,,leg,,,,,,,walk,oasis21,mirai_tower,步行,,,約 3 分,,Y
+5,,stop,傍晚,mirai_tower,MIRAI TOWER 夜景,中部電力 MIRAI TOWER（名古屋電視塔）。,,,,,,,,,,,
+5,,leg,,,,,,,walk,mirai_tower,yabaton,步行,,,約 8 分,,Y
+5,,stop,–21:00,yabaton,名古屋晚餐,矢場とん味噌豬排，或世界的山將、風來坊手羽先。,,,,,,,,,,,
+5,,leg,,,,,,,subway,sakae_st,kanayama_st,地下鐵名城線回金山,,,7 分,,
+6,,stop,09:00,meitetsu_inn,從飯店出發,,,,,,,,,,,,
+6,,leg,,,,,,,rail,kanayama_st,atsuta,名鐵 1 站到神宮前站,,,3 分,或名城線到熱田神宮西站,
+6,,stop,09:00–,atsuta,參拜熱田神宮,,,,,,,,,,,,
+6,,leg,,,,,,,walk,atsuta,horaiken,步行,,,約 8 分,,Y
+6,,stop,10:30 前登記,horaiken,熱田蓬萊軒鰻魚飯三吃,10:30 前先派人到神宮店或本店登記第一輪候位。,,,,,,,,,,,
+6,,leg,,,,,,,subway,atsuta,osu,地下鐵名城線到上前津站,,,10 分,,
+6,,stop,13:00–15:30,osu,,古著、潮牌、動漫雜貨；李桑台灣炸雞、鯛福茶庵、新雀本店烤糰子。,,,,,,,,,,,
+6,,leg,,,,,,,walk,osu,osu_kannon,步行,,,約 5 分,,Y
+6,,stop,15:30,osu_kannon,,,,,,,,,,,,,
+6,,leg,,,,,,Y,subway,osu_kannon,nagoya_castle,地下鐵名城線到名古屋城站,,,10 分,,
+6,,stop,15:45–17:00,nagoya_castle,名古屋城（選配）,本丸御殿與金鯱；16:30 停止入園、17:00 閉園。逛街意猶未盡可省略。,,Y,,,,,,,,,
+6,,leg,,,,,,,subway,nagoya_castle,sakae_st,地下鐵到榮,,,約 5 分,,Y
+6,,stop,18:00–20:30,sakae_st,最後補貨與晚餐,山本屋總本家味噌烏龍麵或味仙台灣拉麵，外帶天むす當宵夜。名古屋站周邊亦可。,,,,,,,,,,,
+6,,leg,,,,,,,subway,sakae_st,kanayama_st,地下鐵名城線回金山,,,7 分,,
+7,,stop,06:45,meitetsu_inn,退房,,,,,,,,,,,,
+7,,leg,,,,,,,walk,meitetsu_inn,kanayama_st,步行,,,2–3 分,,
+7,,leg,,,,,,,rail,kanayama_st,ngo,名鐵 μ-SKY（全車指定席）,07:23,07:48,約 25 分,或 07:53 班,
+7,,stop,07:50,ngo,,報到託運；客美多咖啡小倉吐司，免稅店買坂角總本舖蝦餅。,,,,,,,,,,,
+7,,leg,,,,,,,flight,ngo,台北桃園 TPE,中華航空 CI151,09:50,12:15,約 3 小時 25 分,,
