@@ -36,6 +36,20 @@ function doPost(e) {
   if (!pw) return json_({ ok: false, error: '試算表還沒設定 EDIT_PASSWORD' });
   if (req.pw !== pw) return json_({ ok: false, error: '密碼不對', code: 'pw' });
   if (req.action === 'check') return json_({ ok: true });
+  if (req.action === 'geocode') {
+    // 用 Apps Script 內建的 Google 地理編碼找地點座標，不需要 API 金鑰（一般帳號每天約 1,000 次）。
+    const q = String(req.q || '').trim();
+    if (!q) return json_({ ok: false, error: '請先輸入地點名稱或地址' });
+    const res = Maps.newGeocoder().setLanguage('zh-TW').setRegion('jp').geocode(q);
+    if (res.status !== 'OK' && res.status !== 'ZERO_RESULTS') return json_({ ok: false, error: 'Google 搜尋失敗：' + res.status });
+    const results = (res.results || []).slice(0, 5).map(x => ({
+      address: x.formatted_address,
+      lat: Math.round(x.geometry.location.lat * 1e5) / 1e5,
+      lng: Math.round(x.geometry.location.lng * 1e5) / 1e5,
+      approx: x.geometry.location_type === 'APPROXIMATE'
+    }));
+    return json_({ ok: true, results: results });
+  }
   if (TABS.indexOf(req.sheet) < 0) return json_({ ok: false, error: '分頁名稱不對' });
 
   const lock = LockService.getScriptLock();

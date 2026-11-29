@@ -182,6 +182,11 @@ dialog.editor::backdrop{background:rgba(20,28,36,.45)}
 .check{display:flex!important;grid-template-columns:none;align-items:center;gap:8px!important;color:var(--ink)!important}
 .check input{width:auto}
 .picked{font-size:13px;color:var(--muted)}
+.georow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.geores{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.geores button{width:100%;text-align:left;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;color:inherit}
+.geores button.on{border-color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 20%,transparent)}
+.geores .none{font-size:13px;color:var(--muted)}
 .pickbar{position:fixed;z-index:5;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:999px;padding:10px 16px;font-size:15px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .pickbar[hidden]{display:none}
 .pickbar button{border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:999px;padding:4px 12px}
@@ -557,7 +562,7 @@ map.on('touchend',()=>{clearTimeout(pressT);pressT=null;});
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
 function placeOptions(cur,day){const ids=Object.keys(PLACES);const today=new Set(itemsOf(day).flatMap(it=>[it.p,it.from,it.to]).filter(Boolean));
   ids.sort((a,b)=>(today.has(b)-today.has(a))||PLACES[a].n.localeCompare(PLACES[b].n,'zh-Hant'));
-  return opt('','（請選擇）',!cur)+ids.map(id=>opt(id,PLACES[id].n,id===cur)).join('')+opt('__new','＋ 新地點（在地圖上點）',cur==='__new');}
+  return opt('','（請選擇）',!cur)+ids.map(id=>opt(id,PLACES[id].n,id===cur)).join('')+opt('__new','＋ 新地點（搜尋或在地圖上點）',cur==='__new');}
 function openEditor(act,i,presetLL){
   const d=DAYS.find(x=>x.id===state.day),items=itemsOf(d),it=act==='edit'?items[i]:null;
   const kind=it?it.t:(presetLL?'stop':'stop');
@@ -569,7 +574,7 @@ function openEditor(act,i,presetLL){
       (it?'':'<div class="seg" role="group" aria-label="類型"><button type="button" data-k="stop" aria-pressed="'+(k==='stop')+'">停留點</button><button type="button" data-k="leg" aria-pressed="'+(k==='leg')+'">交通</button></div>')+
       (k==='stop'?
         '<label>地點<select name="place">'+placeOptions(newLL?'__new':(r.place||''),d)+'</select></label>'+
-        '<div id="newplace"'+(newLL?'':' hidden')+'><label>新地點名稱<input name="pname" placeholder="例如：飛驒牛握壽司店"></label><p class="picked" id="pickedll">'+(newLL?'位置：'+newLL.join(', '):'')+'</p><button type="button" class="btn" id="repick">在地圖上重新選</button></div>'+
+        '<div id="newplace"'+(newLL?'':' hidden')+'><label>新地點名稱<input name="pname" placeholder="例如：飛驒牛握壽司店、兼六園"></label><div class="georow"><button type="button" class="btn primary" id="geo">🔍 用 Google 找位置</button><button type="button" class="btn" id="repick">📍 在地圖上點</button></div><ul class="geores" id="georesults" hidden></ul><p class="picked" id="pickedll">'+(newLL?'位置：'+newLL.join(', '):'找不到時，按「在地圖上點」選大概的位置就可以。')+'</p></div>'+
         '<div class="two"><label>時間<input name="time" value="'+esc(r.time||'')+'" placeholder="例如 10:00–12:00"></label><label>標題（可空白）<input name="title" value="'+esc(r.title||'')+'"></label></div>'+
         '<label>說明<textarea name="note">'+esc(r.note||'')+'</textarea></label>'
       :
@@ -583,16 +588,28 @@ function openEditor(act,i,presetLL){
       '<div class="row">'+(it?'<button type="button" class="btn danger" id="del">刪除這一項</button>':'')+'<div class="right"><button type="button" class="btn" id="cancel">取消</button><button class="btn primary" id="saveb">儲存</button></div></div>';
     f.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{draw(b.dataset.k);});
     const ps=f.querySelector('select[name=place]');
-    const pick=async()=>{$('editor').close();const ll=await pickOnMap();$('editor').showModal();if(ll){newLL=ll;ps.value='__new';$('newplace').hidden=false;$('pickedll').textContent='位置：'+ll.join(', ');}else if(!newLL)ps.value=r.place||'';};
-    if(ps)ps.onchange=()=>{if(ps.value==='__new'){if(newLL)$('newplace').hidden=false;else pick();}else $('newplace').hidden=true;};
+    const setLL=(ll,label)=>{newLL=ll;$('pickedll').textContent='位置：'+ll.join(', ')+(label?'（'+label+'）':'');};
+    const pick=async()=>{$('editor').close();const ll=await pickOnMap();$('editor').showModal();if(ll){ps.value='__new';$('newplace').hidden=false;$('georesults').hidden=true;setLL(ll,'地圖上點選');}};
+    if(ps)ps.onchange=()=>{if(ps.value==='__new'){$('newplace').hidden=false;f.querySelector('[name=pname]').focus();}else $('newplace').hidden=true;};
     const rp=f.querySelector('#repick');if(rp)rp.onclick=pick;
+    const gb=f.querySelector('#geo');if(gb)gb.onclick=async()=>{const q=f.querySelector('[name=pname]').value.trim();const ul=$('georesults');
+      if(!q){toast('先輸入地點名稱或地址',true);return;}
+      gb.disabled=true;gb.textContent='搜尋中…';
+      try{const j=await post({action:'geocode',q});const rs=j.results||[];
+        ul.innerHTML=rs.length?rs.map((x,k)=>'<li><button type="button" data-g="'+k+'">'+esc(x.address)+(x.approx?' <small>（大概位置）</small>':'')+'</button></li>').join(''):'<li class="none">Google 找不到「'+esc(q)+'」，試試加上城市名或地址，或按「在地圖上點」。</li>';
+        ul.hidden=false;
+        ul.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const x=rs[+b.dataset.g];setLL([x.lat,x.lng],x.address);ul.querySelectorAll('[data-g]').forEach(o=>o.classList.toggle('on',o===b));map.flyTo({center:[x.lng,x.lat],zoom:15});});
+        if(rs.length===1)ul.querySelector('[data-g]').click();}
+      catch(err){toast(err.message,true);}
+      finally{gb.disabled=false;gb.textContent='🔍 用 Google 找位置';}};
+    const pn=f.querySelector('[name=pname]');if(pn)pn.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();gb.click();}};
     f.querySelector('#cancel').onclick=()=>$('editor').close();
     const del=f.querySelector('#del');if(del)del.onclick=async()=>{if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='確定刪除';return;}
       await run(()=>post({action:'delete',sheet:'itinerary',r:+it.raw._r,expect:keyOf(it.raw)}),'已刪除');};
     f.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(f));const kk=f.querySelector('[name=mode]')?'leg':'stop';
       const vals={day:String(d.id),variant:it?(it.raw.variant||''):(ref&&ref.raw?ref.raw.variant||'':''),type:kk,optional:fd.optional?'Y':''};
       if(kk==='stop'){Object.assign(vals,{time:fd.time||'',title:fd.title||'',note:fd.note||''});
-        if(fd.place==='__new'){if(!newLL||!fd.pname){toast('新地點需要名稱，也要在地圖上點位置',true);return;}
+        if(fd.place==='__new'){if(!newLL||!fd.pname){toast(!fd.pname?'請輸入新地點名稱':'請先用 Google 找位置，或在地圖上點一個位置',true);return;}
           const id='p'+Date.now().toString(36);
           await run(async()=>{await post({action:'append',sheet:'places',values:{id,name:fd.pname,lat:String(newLL[0]),lng:String(newLL[1]),approx:''}});vals.place=id;await write(vals);},it?'已儲存':'已新增');return;}
         if(!fd.place){toast('請選擇地點',true);return;}vals.place=fd.place;}
