@@ -623,6 +623,8 @@ const style={version:8,
 /* 地圖程式讀不到（離線、瀏覽器不支援 WebGL）時換成空殼，行程列表照常能用 */
 const noMap=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:noMap,apply:()=>noMap,construct:()=>noMap});
 let map;try{map=new maplibregl.Map({container:'map',style,center:[137.1,36.0],zoom:7,pitch:40,bearing:-10,maxPitch:72,
+  /* MapLibre 4.7.1 會用舊的地面高度蓋掉動畫算好的高度，縮放會跟著偏，所以動畫中沿用算好的那個 */
+  transformCameraUpdate:()=>map&&map.isEasing()?{elevation:map.transform.elevation}:{},
   localIdeographFontFamily:"'Huninn','PingFang TC','Hiragino Sans','Noto Sans CJK TC',sans-serif",attributionControl:{compact:true},
   locale:{'Map.Title':'地圖','NavigationControl.ZoomIn':'放大','NavigationControl.ZoomOut':'縮小','NavigationControl.ResetBearing':'轉回正北','GeolocateControl.FindMyLocation':'顯示我的位置','GeolocateControl.LocationNotAvailable':'無法取得位置','AttributionControl.ToggleAttribution':'地圖資料來源'}});}
 catch(e){map=noMap;$('map').innerHTML='<p class="nomap">目前讀不到地圖，行程列表仍可使用。</p>';}
@@ -650,6 +652,8 @@ let markers=[],pills=[];
    所以停下來後只要發現投影位置變了，就讓標記和時間膠囊重新對齊。 */
 let alignKey='';
 map.on('movestart',()=>{alignKey='';});
+/* 動畫結束後 MapLibre 4.7.1 不會恢復追蹤地面高度，這裡補上；升級 MapLibre 時要重新確認還需不需要 */
+map.on('moveend',()=>{map._elevationFreeze=false;map.triggerRepaint();});
 map.on('render',()=>{
   if(!ready||map.isMoving())return;
   const all=[...markers,...pills.map(p=>p.m)],k=all.map(m=>{const q=map.project(m.getLngLat());return Math.round(q.x)+','+Math.round(q.y);}).join();
@@ -711,6 +715,8 @@ function placePills(){
   for(const p of pills){const A=map.project(p.a),B=map.project(p.b);p.el.classList.toggle('off',Math.hypot(A.x-B.x,A.y-B.y)<(state.all||p.bent?130:90)&&p.it!==sel);}
 }
 function pad(){return mobile()?{top:50,bottom:Math.min(SNAP[sheet](),innerHeight*.6)+76,left:30,right:62}:{top:80,bottom:80,left:Math.min(innerWidth*.45,(+getComputedStyle(document.documentElement).getPropertyValue('--panel-w').replace('px','')||440)+60),right:80};}
+/* 點選景點後地圖會記住當時的留白，框選時 MapLibre 又會再加一次，所以先扣掉，不然手機上會放不下而完全不動 */
+function fitPad(){const p=pad(),now=map.getPadding();return Object.fromEntries(Object.keys(p).map(k=>[k,p[k]-(now[k]||0)]));}
 function overview(d,items){
   const pts=[];items.forEach(it=>{if(it.t==='stop'){if(ll(it.p))pts.push(ll(it.p));}else{if(it.from)pts.push(ll(it.from));if(it.to)pts.push(ll(it.to));}});
   fitPoints(pts);
@@ -718,8 +724,8 @@ function overview(d,items){
 function fitPoints(pts){
   if(!ready||!pts.length)return;
   const b=pts.reduce((bb,p)=>bb.extend(p),new maplibregl.LngLatBounds(pts[0],pts[0]));
-  if(mobile()){map.fitBounds(b,{padding:pad(),pitch:0,bearing:0,maxZoom:15,duration:reduce?0:1200});}
-  else{const cam=map.cameraForBounds(b,{padding:pad(),bearing:-12,maxZoom:15});map.flyTo({...cam,pitch:42,bearing:-12,duration:reduce?0:1600,essential:true});}
+  if(mobile()){map.fitBounds(b,{padding:fitPad(),pitch:0,bearing:0,maxZoom:15,duration:reduce?0:1200});}
+  else{const cam=map.cameraForBounds(b,{padding:fitPad(),bearing:-12,maxZoom:15});map.flyTo({...cam,pitch:42,bearing:-12,duration:reduce?0:1600,essential:true});}
   setModel(null);
 }
 function select(i,fromMap){
@@ -733,7 +739,7 @@ function select(i,fromMap){
     setModel(it.p);
   }else if(it.from&&it.to){
     const b=new maplibregl.LngLatBounds(ll(it.from),ll(it.from)).extend(ll(it.to));
-    const cam=map.cameraForBounds(b,{padding:pad(),maxZoom:16});map.flyTo({...cam,pitch:45,duration:reduce?0:1400});setModel(null);
+    const cam=map.cameraForBounds(b,{padding:fitPad(),maxZoom:16});map.flyTo({...cam,pitch:45,duration:reduce?0:1400});setModel(null);
   }
   const li=$('tl').querySelector('li[data-i="'+i+'"]');if(li&&fromMap)li.scrollIntoView({block:mobile()?'nearest':'center',behavior:reduce?'auto':'smooth'});
 }
