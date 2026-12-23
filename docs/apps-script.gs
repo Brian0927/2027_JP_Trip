@@ -85,6 +85,22 @@ function doPost(e) {
         sh.getRange(sh.getLastRow(), 1, 1, head.length).setNumberFormat('@');
         return json_({ ok: true, r: sh.getLastRow() });
       }
+      case 'swap': {
+        // 上移／下移：交換同一天、同方案的兩列。整列一起換，自己加的欄位也會跟著走。
+        const r2 = Number(req.r2), last = sh.getLastRow();
+        if (req.sheet !== 'itinerary') return json_({ ok: false, error: '只有行程可以調整順序' });
+        if (!(r >= 2) || r > last || !(r2 >= 2) || r2 > last || r === r2) return json_({ ok: false, error: '找不到這一列' });
+        if (!req.expect || !req.expect2) return json_({ ok: false, error: '格式錯誤' });
+        if (!same(r, req.expect) || !same(r2, req.expect2)) return json_({ ok: false, error: '行程剛被別人改過，請重新整理再試', code: 'conflict' });
+        const range1 = sh.getRange(r, 1, 1, head.length), range2 = sh.getRange(r2, 1, 1, head.length);
+        const v1 = range1.getDisplayValues(), v2 = range2.getDisplayValues();
+        const cell = (v, name) => String(v[0][head.indexOf(name)] ?? '').trim().toUpperCase();
+        if (cell(v1, 'day') !== cell(v2, 'day') || cell(v1, 'variant') !== cell(v2, 'variant') || cell(v1, 'type') === 'VARIANT' || cell(v2, 'type') === 'VARIANT')
+          return json_({ ok: false, error: '只能和同一天、同方案的項目交換順序' });
+        range1.setNumberFormat('@').setValues(v2);
+        range2.setNumberFormat('@').setValues(v1);
+        return json_({ ok: true });
+      }
       case 'delete': {
         if (!(r >= 2) || r > sh.getLastRow()) return json_({ ok: false, error: '找不到這一列' });
         if (!same(r, req.expect)) return json_({ ok: false, error: '這一列剛被別人改過，請重新整理再試', code: 'conflict' });

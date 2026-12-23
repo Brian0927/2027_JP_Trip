@@ -22,6 +22,7 @@
 |---|---|
 | `index.html` | 整個網站：CSS、JS、頁內備份都在這一檔，沒有建置步驟，也沒有 npm 套件 |
 | `data/places.csv`、`days.csv`、`itinerary.csv` | 行程備份，也是試算表的匯入範本 |
+| `manifest.json`、`sw.js`、`icons/` | 加入主畫面與離線使用 |
 | `docs/apps-script.gs` | 試算表後端程式的副本，改了要手動部署 |
 | `docs/google-sheet.md` | 家人使用說明、設定步驟、每個欄位的意義 |
 
@@ -33,8 +34,11 @@
 
 1. Apps Script 網址（`SHEET.script`，可讀寫，目前使用中）
 2. 發佈的 CSV（`SHEET.pubId`，目前沒設定）
-3. `data/*.csv`
-4. `index.html` 裡的 `FALLBACK`
+3. 這支手機的快取（localStorage `trip27_cache`，每次讀到試算表就更新）
+4. `data/*.csv`
+5. `index.html` 裡的 `FALLBACK`
+
+有快取時會先顯示快取，再於背景讀試算表。每次連線最多等 8 秒。
 
 頁面最下方會顯示目前用的來源。
 
@@ -43,6 +47,7 @@
 - 更新備份時，`data/*.csv` 和 `FALLBACK` 要一起改，內容保持相同。
 - 「航班、住宿與票券」和「搶票日曆」不在試算表，分別寫在 `index.html` 的 `OVERVIEW` 和 `BOOKING`。
 - 地點的 `id` 被行程列引用，改 `id` 要連同 `itinerary` 的 `place`、`from`、`to` 一起改。
+- 搶票的勾選、備註和指定席次數存在各自手機的 localStorage（`trip27_booking`），以 `BOOKING` 的 `id` 對應，不要改 `id`。
 - 天氣方案代號（`A`／`B`／`B1`／`B2`、`S`／`R`）的規則見 `docs/google-sheet.md`。
 
 ## Apps Script
@@ -54,6 +59,12 @@
 - 更新和刪除會帶 `expect` 比對原本內容，避免蓋掉別人剛改的列。`KEY_COLS`（後端）和 `keyOf`（前端）要一起維護。
 - 找地點用 `Maps.newGeocoder()`，不需要 Google Maps API 金鑰。
 
+## 離線與快取
+
+- `sw.js` 對自己網站的檔案是先抓網路、失敗才用快取，更新網站不用改版本號。改了 `sw.js` 裡的快取清單，或升級 MapLibre 時，要把 `CACHE` 版本號加 1，`CDN` 清單的網址也要和 `index.html` 一致。
+- `sw.js` 不可以快取 Apps Script、天氣和地圖圖磚。
+- `brian0927.github.io` 底下的專案共用同一個 localStorage 和快取空間，key 一律用 `trip27` 開頭。
+
 ## 介面上已定案的事
 
 - 真實地圖（MapLibre 4.7.1＋OpenFreeMap 底圖＋AWS terrarium 地形），建築以白色 3D 量體顯示，像建築胚模。
@@ -61,6 +72,8 @@
 - 每段移動都要標交通方式與時間。計劃書沒寫、自行估算的時間設 `est=Y`，畫面會標「估」。
 - 有疑慮的安排寫在 `warn`，畫面以橘色提醒。
 - 手機版行程列表是底部抽屜，**只有上方把手和標題區能改變高度**，在列表內滑動只能捲動內容。
+
+- 天氣用 Open-Meteo 的 `jma_seamless`。這個模型沒有降雨機率，所以同一次請求另外取 `best_match` 補上。
 
 ## 預覽與檢查
 
