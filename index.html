@@ -107,6 +107,30 @@ ol.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
 .more td{padding:8px 6px 8px 0;vertical-align:top;border-top:1px solid var(--line)}
 .more td:first-child{white-space:nowrap;color:var(--muted)}
 .more p{font-size:14px;color:var(--muted);margin:0 0 12px}
+.tag.soon,.tag.now{background:var(--warn-bg);color:var(--warn)}
+.tag:empty{display:none}
+.bk{list-style:none;margin:0;padding:0}
+.bk li{border-top:1px solid var(--line);padding:10px 0 12px}
+.bkc{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.bkc input{flex:0 0 auto;width:22px;height:22px;margin:2px 0 0;accent-color:var(--subway)}
+.bkw{display:flex;flex-wrap:wrap;gap:0 8px;font-size:14px;color:var(--muted)}
+.bkw .tag{margin:0;align-self:center}
+.bkt{display:block;font-size:16px;line-height:1.4}
+.isdone .bkt{color:var(--muted)}
+.bkn{display:block;font-size:14px;color:var(--muted)}
+.memo{display:block;width:calc(100% - 32px);margin:6px 0 0 32px;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:5px 10px}
+.memo::placeholder{font-size:14px;color:var(--muted)}
+.jr{background:var(--soft);border-radius:14px;padding:12px 14px;margin:4px 0 12px;font-size:14px;display:grid;gap:8px}
+.jr b{display:block;font-weight:400;font-size:15px}
+.jr .jrn{font-size:18px}
+.jr small{color:var(--muted);font-size:13px;line-height:1.5}
+.jr .warn{margin:0}
+.jrc{display:flex;align-items:center;gap:12px}
+.jrc .btn{background:var(--card);width:44px;height:40px;padding:0;font-size:20px;line-height:1}
+.jrc .btn:disabled{opacity:.35;cursor:default}
+.more .bknote{margin-top:10px}
+.nav{display:inline-flex;align-items:center;gap:4px;margin:0 0 8px 10px;padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.3;text-decoration:none;color:var(--ink)}
+.modelcard .nav{margin:8px 0 0}
 
 /* ---------- map overlay ---------- */
 .legend{position:fixed;z-index:2;top:16px;right:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:calc(100vw - var(--panel-w) - 60px);margin:0;padding:0;list-style:none}
@@ -116,6 +140,7 @@ ol.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
 .viewbar{position:fixed;z-index:2;right:16px;bottom:34px;display:flex;gap:8px;align-items:center}
 .viewbar button{border:0;background:var(--card);border-radius:14px;padding:9px 14px;font-size:14px;box-shadow:0 2px 10px rgba(38,49,60,.15);display:flex;align-items:center;gap:6px}
 .viewbar button[hidden]{display:none}
+.maplibregl-ctrl-bottom-right{bottom:78px}/* 讓開右下角的按鈕列 */
 .modelcard{position:fixed;z-index:2;left:calc(var(--panel-w) + 32px);bottom:34px;background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 6px 24px rgba(38,49,60,.18);max-width:320px}
 .modelcard[hidden]{display:none}
 .modelcard small{display:block;color:var(--muted);font-size:12px}
@@ -151,7 +176,7 @@ ol.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
   .legend{display:none}
   .viewbar{top:auto;bottom:calc(var(--sheet-h) + 12px);right:12px;transition:bottom .28s cubic-bezier(.2,.8,.2,1)}
   .panel.full~.viewbar,.sheet-full .viewbar{display:none}
-  .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:var(--sheet-h)}
+  .maplibregl-ctrl-bottom-left{bottom:var(--sheet-h)}.maplibregl-ctrl-bottom-right{bottom:calc(var(--sheet-h) + 56px)}
   .modelcard{left:12px;right:auto;top:12px;bottom:auto;max-width:calc(100% - 24px);padding:8px 12px}
   .head{padding:2px 16px 4px}.head h1{font-size:22px}.head p{font-size:13px}.days{padding:6px 16px 10px}.scroll{padding:0 16px 32px}
 }
@@ -213,7 +238,7 @@ dialog.editor::backdrop{background:rgba(20,28,36,.45)}
 <div id="map" role="region" aria-label="行程地圖"></div>
 
 <ul class="legend" id="legend" aria-label="交通方式圖例"></ul>
-<div class="modelcard" id="modelcard" hidden aria-live="polite"><small>3D 白模</small><b id="modelname"></b></div>
+<div class="modelcard" id="modelcard" hidden aria-live="polite"><small>3D 白模</small><b id="modelname"></b><a class="nav" id="modelnav" target="_blank" rel="noopener">Google Maps 導航 ↗</a></div>
 <div class="viewbar">
   <button type="button" id="rotL" hidden aria-label="向左轉 45 度">⟲ 轉</button>
   <button type="button" id="rotR" hidden aria-label="向右轉 45 度">轉 ⟳</button>
@@ -241,7 +266,11 @@ dialog.editor::backdrop{background:rgba(20,28,36,.45)}
     <p class="source" id="source"></p>
     <div class="more">
       <details><summary>航班、住宿與票券</summary><table id="overviewTbl"></table></details>
-      <details><summary>搶票日曆（台灣時間）</summary><table id="bookingTbl"></table>
+      <details><summary>搶票日曆（台灣時間）<span class="tag" id="bkNext"></span></summary>
+        <ul class="bk" id="bookingList"></ul>
+        <div class="jr" id="jr"></div>
+        <button type="button" class="btn" id="icsBtn">匯出搶票提醒（.ics）</button>
+        <p class="bknote">匯出後用手機打開檔案，就能加進行事曆，開放前 15 分鐘會提醒。勾選、備註和指定席次數只存在這支手機，不會同步給家人；請不要填訂位代號。</p>
         <p>JR 指定席與濃飛巴士都在乘車日 1 個月前開放預訂。持周遊券預約巴士選「現場窗口取票／持周遊券」，不用先刷卡。</p></details>
       <details><summary>關於這張地圖</summary>
         <p>線條連接前後兩站，只表示方向與順序，不是實際鐵道或道路。標「估」的時間是計劃書沒寫、依步行距離估的。</p>
@@ -278,13 +307,17 @@ const OVERVIEW=[
   ['票券','JR 高山、北陸地區周遊券 5 日 × 4','Day 1–5；可免費劃位 6 次指定席'],
   ['另購','名鐵 μ-SKY、米原→名古屋補票、地下鐵一日券','地下鐵 24 小時券 ¥760，週末環保券 ¥620'],
 ];
+/* 搶票項目（台灣時間）。open 開放日、time 開放時間（官方沒公布幾點就留空）、use 乘車日、jr 會用掉幾次周遊券指定席。
+   id 是勾選狀態的代號，改文字沒關係，改 id 會讓大家手機上的勾選消失。 */
 const BOOKING=[
-  ['2026/12/26（六）09:00','Day 1 JR 特急飛驒 名古屋 → 高山','JR-WEST ONLINE TRAIN RESERVATION，周遊券線上劃位'],
-  ['2026/12/27（日）','Day 2 方案 A 濃飛巴士 高山 ⇄ 白川鄉','去程 07:50，回程 14:00 或 15:15'],
-  ['2026/12/28（一）','Day 3 高山 → 金澤（A）或高山 → 白川鄉 → 金澤（B）','先訂主選方案，出發前 2–3 天看預報再改'],
-  ['2026/12/30（三）09:00','Day 5 劍號＋白鷺號 金澤 → 名古屋','JR 西日本官網劃位，米原 → 名古屋補票'],
-  ['2027/01/01（五）','Day 7 名鐵 μ-SKY 金山 → 機場','名鐵 μ-ticket，確保 4 人連號與大行李空間'],
+  {id:'d1-hida',open:'2026-12-26',time:'09:00',use:'2027-01-26',jr:1,title:'Day 1 JR 特急飛驒 名古屋 → 高山',note:'JR-WEST ONLINE TRAIN RESERVATION，周遊券線上劃位'},
+  {id:'d2-bus',open:'2026-12-27',time:'',use:'2027-01-27',jr:0,title:'Day 2 方案 A 濃飛巴士 高山 ⇄ 白川鄉',note:'去程 07:50，回程 14:00 或 15:15'},
+  {id:'d3-bus',open:'2026-12-28',time:'',use:'2027-01-28',jr:0,title:'Day 3 高山 → 金澤（A）或高山 → 白川鄉 → 金澤（B）',note:'先訂主選方案，出發前 2–3 天看預報再改'},
+  {id:'d5-tsurugi',open:'2026-12-30',time:'09:00',use:'2027-01-30',jr:2,title:'Day 5 劍號＋白鷺號 金澤 → 名古屋',note:'JR 西日本官網劃位，米原 → 名古屋補票'},
+  {id:'d7-musky',open:'2027-01-01',time:'',use:'2027-02-01',jr:0,title:'Day 7 名鐵 μ-SKY 金山 → 機場',note:'名鐵 μ-ticket，確保 4 人連號與大行李空間'},
 ];
+const JR_MAX=6;// 周遊券可免費劃位的指定席次數
+const TRIP_YEAR=2027;
 
 </script>
 <script>
@@ -386,7 +419,54 @@ $('legend').innerHTML=Object.keys(MODE).map(m=>'<li>'+ico(m)+MODE[m]+'</li>').jo
 
 /* ---------- tables ---------- */
 $('overviewTbl').innerHTML=OVERVIEW.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'<br><span style="color:var(--muted)">'+esc(r[2])+'</span></td></tr>').join('');
-$('bookingTbl').innerHTML=BOOKING.map(r=>'<tr><td class="num">'+esc(r[0])+'</td><td>'+esc(r[1])+'<br><span style="color:var(--muted)">'+esc(r[2])+'</span></td></tr>').join('');
+
+/* ---------- 搶票日曆：勾選與備註存在這支手機的 localStorage ---------- */
+const BK_KEY='trip27_booking';
+const bk={items:{},extra:0};
+try{const x=JSON.parse(localStorage.getItem(BK_KEY)||'{}');if(x.items&&typeof x.items==='object')bk.items=x.items;bk.extra=Math.max(0,Math.min(JR_MAX,+x.extra||0));}catch(e){}
+function saveBk(){try{localStorage.setItem(BK_KEY,JSON.stringify(bk));}catch(e){toast('這支手機不能儲存勾選狀態（可能是無痕模式）',true);}}
+const bkDone=b=>!!(bk.items[b.id]&&bk.items[b.id].done);
+const taipeiDay=now=>new Date(now+8*36e5).toISOString().slice(0,10);
+const dayDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+function bookingStatus(b,now,done){
+  if(done)return{cls:'done',text:'✓ 已完成'};
+  const today=taipeiDay(now),n=dayDiff(today,b.open);
+  if(today>b.use)return{cls:'past',text:'已過期'};
+  if(n>1)return{cls:'',text:n+' 天後開放'};
+  if(n===1)return{cls:'soon',text:'明天'+(b.time?' '+b.time+' ':'')+'開放'};
+  if(n===0)return{cls:'now',text:!b.time?'今日開搶':now<Date.parse(b.open+'T'+b.time+':00+08:00')?'今日 '+b.time+' 開搶':'今日開搶，已開放'};
+  return{cls:'now',text:'已開放 '+-n+' 天，還沒訂'};}
+const openLabel=b=>{const d=new Date(b.open+'T00:00:00Z');return b.open.replace(/-/g,'/')+'（'+'日一二三四五六'[d.getUTCDay()]+'）'+b.time;};
+function renderBooking(){
+  $('bookingList').innerHTML=BOOKING.map(b=>'<li data-id="'+b.id+'"><label class="bkc"><input type="checkbox"'+(bkDone(b)?' checked':'')+'><span><span class="bkw"><span class="num">'+openLabel(b)+'</span><span class="tag"></span></span><span class="bkt">'+esc(b.title)+'</span><span class="bkn">'+esc(b.note)+(b.time?'':'；官方沒公布幾點開放')+'</span></span></label>'+
+    '<input class="memo" maxlength="80" value="'+esc((bk.items[b.id]||{}).memo||'')+'" placeholder="備註，例如實際訂到的班次" aria-label="'+esc(b.title)+' 的備註"></li>').join('');
+  updateBooking();}
+function updateBooking(){const now=Date.now();
+  for(const b of BOOKING){const li=$('bookingList').querySelector('[data-id="'+b.id+'"]'),st=bookingStatus(b,now,bkDone(b)),t=li.querySelector('.tag');t.textContent=st.text;t.className='tag '+st.cls;li.classList.toggle('isdone',bkDone(b));}
+  const next=BOOKING.find(b=>!bkDone(b)&&taipeiDay(now)<=b.use),nx=next?bookingStatus(next,now,false):{cls:'done',text:'都處理好了'};$('bkNext').textContent=nx.text;$('bkNext').className='tag '+nx.cls;
+  const auto=BOOKING.reduce((n,b)=>n+(bkDone(b)?b.jr:0),0),used=auto+bk.extra;
+  $('jr').innerHTML='<div><b>JR 高山北陸周遊券指定席</b><span class="jrn">已用 <span class="num">'+used+' / '+JR_MAX+'</span> 次</span></div><div class="jrc"><button type="button" class="btn" data-jr="-1" aria-label="其他指定席減一次"'+(bk.extra<=0?' disabled':'')+'>−</button><span>其他 '+bk.extra+' 次</span><button type="button" class="btn" data-jr="1" aria-label="其他指定席加一次"'+(used>=JR_MAX?' disabled':'')+'>＋</button></div>'+
+    '<small>每人可免費劃位 6 次。這裡把每搭一班車算 1 次（官方頁面沒寫明算法，換券時請再確認）。上面勾選的 JR 項目已自動計入 '+auto+' 次（飛驒 1、劍號＋白鷺號 2），其他像新幹線來回的劃位請按 ＋。</small>'+(used>JR_MAX?'<span class="warn">超過 '+JR_MAX+' 次，多出來的要另外買指定席券，或改坐自由席。</span>':'');}
+$('bookingList').addEventListener('change',e=>{const id=e.target.closest('li').dataset.id,it=bk.items[id]=bk.items[id]||{done:false,memo:''};
+  if(e.target.type==='checkbox')it.done=e.target.checked;else it.memo=e.target.value.trim();saveBk();updateBooking();});
+$('jr').addEventListener('click',e=>{const b=e.target.closest('[data-jr]');if(!b)return;const k=b.dataset.jr;bk.extra=Math.max(0,bk.extra+ +k);saveBk();updateBooking();const n=$('jr').querySelector('[data-jr="'+k+'"]');if(!n.disabled)n.focus();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateBooking();});
+/* iCalendar：CRLF 換行、每行最多 75 bytes（中文一字 3 bytes，不能從字中間切開） */
+const icsText=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function icsFold(line){const enc=new TextEncoder();let out='',n=0;for(const ch of line){const w=enc.encode(ch).length;if(n+w>75){out+='\r\n ';n=1;}out+=ch;n+=w;}return out;}
+function buildICS(list,now){
+  const stamp=new Date(now).toISOString().replace(/[-:]|\.\d+/g,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//2027 JP Trip//Booking//ZH-TW','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:冬日家庭之旅 搶票提醒','X-WR-TIMEZONE:Asia/Taipei',
+    'BEGIN:VTIMEZONE','TZID:Asia/Taipei','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:+0800','TZOFFSETTO:+0800','TZNAME:CST','END:STANDARD','END:VTIMEZONE'];
+  for(const b of list){const t=b.time||'09:00',d=b.open.replace(/-/g,''),[h,m]=t.split(':').map(Number),end=h*60+m+30,p=n=>String(n).padStart(2,'0');
+    L.push('BEGIN:VEVENT','UID:trip27-'+b.id+'@brian0927.github.io','DTSTAMP:'+stamp,'DTSTART;TZID=Asia/Taipei:'+d+'T'+p(h)+p(m)+'00','DTEND;TZID=Asia/Taipei:'+d+'T'+p(Math.floor(end/60))+p(end%60)+'00',
+      'SUMMARY:'+icsText('搶票：'+b.title),'DESCRIPTION:'+icsText(b.note+(b.time?'':'\n官方只寫乘車日 1 個月前開放，沒公布幾點，這裡先用台灣時間 09:00 提醒。')),'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsText('15 分鐘後開搶：'+b.title),'TRIGGER:-PT15M','END:VALARM','END:VEVENT');}
+  L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n';}
+$('icsBtn').onclick=()=>{const now=Date.now(),list=BOOKING.filter(b=>!bkDone(b)&&taipeiDay(now)<=b.use);
+  if(!list.length){toast('沒有需要提醒的項目了');return;}
+  const url=URL.createObjectURL(new Blob([buildICS(list,now)],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='trip27-booking.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast('已匯出 '+list.length+' 個提醒，打開檔案就能加進行事曆');};
+renderBooking();
 
 /* ---------- timeline ---------- */
 function renderPanel(){
@@ -410,7 +490,7 @@ function renderPanel(){
   const mv=i=>ed?'<div class="mv"><button type="button" data-act="up" data-i="'+i+'"'+(peerOf(items,i,-1)<0?' disabled':'')+' aria-label="把這一項往上移">↑ 上移</button><button type="button" data-act="down" data-i="'+i+'"'+(peerOf(items,i,1)<0?' disabled':'')+' aria-label="把這一項往下移">↓ 下移</button></div>':'';
   $('tl').innerHTML=(ed?'<li class="edhint" style="padding-left:12px">編輯模式：按 ✎ 修改，按 ＋ 新增，按 ↑↓ 調整順序；在地圖上長按可以直接在那裡加一站。</li>'+ins(-1):'')+items.map((it,i)=>{
     if(it.t==='stop'){n++;it._n=n;
-      return '<li class="stop" data-i="'+i+'"'+(state.sel===i?' aria-current="true"':'')+'><span class="pin" aria-hidden="true">'+n+'</span><button type="button"><span class="time num">'+esc(it.time)+(it.optional?'<span class="tag">選配</span>':'')+'</span><span class="title">'+esc(it.title)+'</span>'+(it.note?'<span class="note">'+esc(it.note)+'</span>':'')+(it.warn?'<span class="warn">'+esc(it.warn)+'</span>':'')+'</button>'+edb(i)+mv(i)+'</li>'+ins(i);}
+      return '<li class="stop" data-i="'+i+'"'+(state.sel===i?' aria-current="true"':'')+'><span class="pin" aria-hidden="true">'+n+'</span><button type="button"><span class="time num">'+esc(it.time)+(it.optional?'<span class="tag">選配</span>':'')+'</span><span class="title">'+esc(it.title)+'</span>'+(it.note?'<span class="note">'+esc(it.note)+'</span>':'')+(it.warn?'<span class="warn">'+esc(it.warn)+'</span>':'')+'</button>'+(state.sel===i?'<a class="nav" target="_blank" rel="noopener" href="'+esc(gmaps(it.p,it.title))+'">Google Maps 導航 ↗</a>':'')+edb(i)+mv(i)+'</li>'+ins(i);}
     const from=it.from_n||'',to=it.to_n||'';
     const when=(it.dep?'<span class="num">'+esc(it.dep)+(it.arr?' → '+esc(it.arr):' 出發')+'</span>　':'')+'<span class="dur">'+esc(it.dur)+'</span>'+(it.est?'<span class="est">估</span>':'');
     return '<li class="leg '+it.mode+'" style="--c:'+COLOR[it.mode]+'" data-i="'+i+'"'+(state.sel===i?' aria-current="true"':'')+'><button type="button">'+ico(it.mode)+'<span><span class="what">'+esc(it.line)+(it.optional?'<span class="tag">選配</span>':'')+'</span><span class="when">'+when+'</span><span class="alt">'+esc(from)+' 到 '+esc(to)+(it.alt?'；'+esc(it.alt):'')+(it.note?'；'+esc(it.note):'')+'</span>'+(it.warn?'<span class="warn">'+esc(it.warn)+'</span>':'')+'</span></button>'+edb(i)+mv(i)+'</li>'+ins(i);
@@ -418,7 +498,7 @@ function renderPanel(){
 }
 $('variantBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ab)state.ab=b.dataset.ab;if(b.dataset.b)state.b=b.dataset.b;if(b.dataset.sr)state.sr=b.dataset.sr;state.sel=null;save();render(true);});
-$('tl').addEventListener('click',e=>{const act=e.target.closest('[data-act]');if(act){e.stopPropagation();const k=act.dataset.act,i=+act.dataset.i;if(k==='up'||k==='down')moveItem(i,k==='up'?-1:1);else openEditor(k,i);return;}const li=e.target.closest('li[data-i]');if(!li)return;if(mobile()&&sheet==='full')setSheet('half');select(+li.dataset.i,false);});
+$('tl').addEventListener('click',e=>{if(e.target.closest('a'))return;const act=e.target.closest('[data-act]');if(act){e.stopPropagation();const k=act.dataset.act,i=+act.dataset.i;if(k==='up'||k==='down')moveItem(i,k==='up'?-1:1);else openEditor(k,i);return;}const li=e.target.closest('li[data-i]');if(!li)return;if(mobile()&&sheet==='full')setSheet('half');select(+li.dataset.i,false);});
 
 /* ---------- map ---------- */
 const DEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
@@ -450,8 +530,11 @@ const style={version:8,
   ]};
 
 const map=new maplibregl.Map({container:'map',style,center:[137.1,36.0],zoom:7,pitch:40,bearing:-10,maxPitch:72,
-  localIdeographFontFamily:"'Huninn','PingFang TC','Hiragino Sans','Noto Sans CJK TC',sans-serif",attributionControl:{compact:true}});
+  localIdeographFontFamily:"'Huninn','PingFang TC','Hiragino Sans','Noto Sans CJK TC',sans-serif",attributionControl:{compact:true},
+  locale:{'Map.Title':'地圖','NavigationControl.ZoomIn':'放大','NavigationControl.ZoomOut':'縮小','NavigationControl.ResetBearing':'轉回正北','GeolocateControl.FindMyLocation':'顯示我的位置','GeolocateControl.LocationNotAvailable':'無法取得位置','AttributionControl.ToggleAttribution':'地圖資料來源'}});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true});map.addControl(geo,'bottom-right');
+geo.on('error',e=>toast(e&&e.code===1?'手機沒有允許定位，請到瀏覽器設定開啟這個網站的位置權限':'目前抓不到位置，請稍後再試',true));
 let ready=false;
 map.on('load',()=>{
   map.setTerrain({source:'dem',exaggeration:1.25});
@@ -524,9 +607,10 @@ function select(i,fromMap){
   }
   const li=$('tl').querySelector('li[data-i="'+i+'"]');if(li&&fromMap)li.scrollIntoView({block:mobile()?'nearest':'center',behavior:reduce?'auto':'smooth'});
 }
+const gmaps=(p,name)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(PLACES[p]&&PLACES[p].ll?PLACES[p].ll.join(','):name);
 function setModel(p){
   const on=!!p;$('modelcard').hidden=!on;$('rotL').hidden=!on;$('rotR').hidden=!on;
-  if(on)$('modelname').textContent=PLACES[p].n+(PLACES[p].approx?'（概略位置）':'');
+  if(on){$('modelname').textContent=PLACES[p].n+(PLACES[p].approx?'（概略位置）':'');$('modelnav').href=gmaps(p,PLACES[p].n);}
   if(ready)map.getSource('focus').setData({type:'FeatureCollection',features:on?[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:ll(p)}}]:[]});
 }
 $('rotL').onclick=()=>map.easeTo({bearing:map.getBearing()-45,duration:reduce?0:900});
@@ -696,7 +780,11 @@ async function moveItem(i,dir){
 
 function render(fly){renderPanel();drawMap(fly);if(fly)$('scroll').scrollTop=0;}
 let dataReady=false;
-function firstShow(){dataReady=true;renderDays();render(ready);if(!ready)renderPanel();}
+/* 旅程期間打開網頁、網址又沒指定 #dayN，就直接跳到今天 */
+const tripDate=d=>{const m=String(d.date).match(/(\d+)\D+(\d+)/);return m?TRIP_YEAR+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0'):'';};
+const localDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function firstShow(){if(!/#day\d/.test(location.hash)){const t=DAYS.find(d=>tripDate(d)===localDay());if(t)state.day=t.id;}
+  dataReady=true;renderDays();render(ready);if(!ready)renderPanel();}
 /* 先用上次的快取立刻顯示，同時在背景讀最新資料；內容有變才重畫 */
 (function(){const c=readCache();if(!c)return;try{useTrip(c.data,cacheName(c),false);firstShow();$('source').textContent='行程資料：'+SOURCE+'，正在讀取最新行程…';}catch(e){DAYS=[];}})();
 {const before=SIG;loadTrip().then(r=>{
