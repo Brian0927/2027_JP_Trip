@@ -646,6 +646,16 @@ map.on('zoom',()=>{document.body.classList.toggle('show-labels',map.getZoom()>=1
 map.on('move',placePills);
 
 let markers=[],pills=[];
+/* 有立體地形時，地圖停下來後還會依地面高度調整鏡頭，但不會通知標記，標記會停在舊位置。
+   所以停下來後只要發現投影位置變了，就讓標記和時間膠囊重新對齊。 */
+let alignKey='';
+map.on('movestart',()=>{alignKey='';});
+map.on('render',()=>{
+  if(!ready||map.isMoving())return;
+  const all=[...markers,...pills.map(p=>p.m)],k=all.map(m=>{const q=map.project(m.getLngLat());return Math.round(q.x)+','+Math.round(q.y);}).join();
+  if(k===alignKey)return;
+  alignKey=k;all.forEach(m=>m.setLngLat(m.getLngLat()));placePills();
+});
 const ll=k=>{const p=PLACES[k];return p&&p.ll?[p.ll[1],p.ll[0]]:null;};
 /* 兩點之間的線。bend 不是 0 時畫成二次貝茲曲線，正負代表往哪一側彎；在麥卡托平面上算，畫面上才對稱 */
 function legLine(a,b,bend){if(!bend)return[a,b];
